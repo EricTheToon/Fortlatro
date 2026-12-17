@@ -5,7 +5,7 @@
 # Fortlatro
 a terrible Fortnite themed Balatro mod
 featuring as of right now 
-# 183 Jokers
+# 193 Jokers
 Eric - Legendary - Create 3 random Jokers no need to have room lose $5 at the end of round
 
 Crac - Rare - 1/13 chance to do something random (he has ALOT of abilities check the horrible code yourself if you wanna see) (can turn into GOOD or EVIL Crac)
@@ -374,6 +374,26 @@ Seven Sprite - Uncommon - Hovering over a booster pack reveals its contents BEFO
 
 Pumpkin Launcher - Uncommon - +2 Mult per card destroyed this run
 
+Slenderman - Rare - Gain X2 Mult per hand played he gets closer every hand
+
+Jimothy - Uncommon - 1/3 chance to create something random when opening a booster pack
+
+Crown Sprite - Rare - X1 Mult per win while holding this Joker
+
+Punchcard - Rare - X0.5 Mult per Fortlatro achievement earned
+
+Morgana Sprite - Uncommon - +1 to ALL consumables values
+
+Kasane Teto - Rare - Every retrigger has a 50% chance to retrigger again
+
+Sgt. Winter - Rare - Xp Boost cards gain +X0.25 when held in hand during scoring
+
+Elf on The Shelf - Uncommon - Hides at the start of round if found gains +4 mult
+
+Winterfest Presents - Uncommon - 1/3 chance for opened booster packs to contain the wrong kind of card
+
+Delay - Uncommon - use to Freeze 1 selected shop offer once per shop
+
 # 9 Decks
 Eric Deck - Start with Eric
 
@@ -528,7 +548,7 @@ Thorne Ring - Make all Jokers Polychrome and Eternal
 
 Floppy Disk - Select any owned Joker to save it you can retrieve the saved joker in the future
 
-# 73 LTM Cards
+# 81 LTM Cards
 Eric's Sword - Apply a random edition to up to 5 selected Cards
 
 Eric's 3D Glasses - Apply Anaglyphic to up to 3 selected Cards
@@ -677,6 +697,22 @@ Candy Bucket - Create 2 random candy consumables
 
 Witch's Broom - Discard your entire hand then draw a new hand
 
+Multiplier Bonus - ALL sources of XMult give 0.25 more XMult
+
+Pirate Shop Token - This shop and the next 14 shops are completely free
+
+Sprite Locator - Gain 2 sprite chests (no need to have room)
+
+Lucky Locator - Summon an Undiscovered sprite joker or a random rare sprite if all are discovered (no need to have room)
+
+Portable Extractor - Sell 1 selected joker for 10X its sell value
+
+Treasure - give a random Treasure item 
+
+Snowball - +30 chips every hand
+
+Sneaky Snowman - Freeze up to 5 shop offers
+
 # 15 Enhancements
 Crystal - 1.5X Mult +50 Chips no rank or suit 1/6 chance to break
 
@@ -763,7 +799,7 @@ Overshield Tag - Next base edition shop Joker is free and becomes Overshielded
 
 Cel Tag - Next base edition shop Joker is free and becomes Cel Shaded
 
-# 24 Blinds
+# 28 Blinds
 Fracture - All played cards are destroyed
 
 Zero Build - Wood, Brick and Metal are debuffed
@@ -814,6 +850,14 @@ Tetris Rift - Win without losing in Tetris
 Streamed Assets - Shuffle and corrupt all card graphics
 
 Lightners Live - Play Lightners Live and score a C or better to live
+
+Stretched Res - Screen Resolution constantly stretches
+
+Shadow Possession - Something else is controlling your game
+
+Ice Storm - Freezes 2 cards making them unselectable
+
+Angry Birds - Kill all the pigs
 
 # 1 Stake
 Sweaty Stake - Finish the run at Ante 16 Finisher blinds appear every attention 8 antes
