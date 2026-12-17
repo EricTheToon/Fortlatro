@@ -5126,7 +5126,8 @@ local function is_minigame_boss_active()
 		G.GAME.blind.name == 'Dark Voyager' or 
 		G.GAME.blind.name == 'Fight The Storm' or 
 		G.GAME.blind.name == 'Deliver The Bomb' or
-		G.GAME.blind.name == 'Tetris Rift'
+		G.GAME.blind.name == 'Tetris Rift' or
+		G.GAME.blind.name == 'Angry Birds'
 	)
 end
 
@@ -5640,4 +5641,1491 @@ function Game:update(dt)
 	if G.STATE == 8 or G.STATE == G.STATES.BLIND_SELECT and not G.GAME.Practice then
 		if G.KOVAAK_GAME.active then G.KOVAAK_GAME.active = false end
 	end
+end
+
+-- =========================
+-- Angry Birds Game Container
+-- =========================
+SMODS.Sound({
+    key = 'music_birds',
+    path = 'music_birds.ogg',
+    pitch = 1,
+    speed = 1,
+    select_music_track = function(self)
+        if G.BIRDS_GAME and G.BIRDS_GAME.active then
+            return 1e10
+        end
+    end
+})
+
+-- Sound effects
+SMODS.Sound({
+	key = "ab_launch",
+	path = "ab_launch.ogg",
+})
+
+SMODS.Sound({
+	key = "ab_hit_wood",
+	path = "ab_hit_wood.ogg",
+})
+
+SMODS.Sound({
+	key = "ab_hit_glass",
+	path = "ab_hit_glass.ogg",
+})
+
+SMODS.Sound({
+	key = "ab_hit_stone",
+	path = "ab_hit_stone.ogg",
+})
+
+SMODS.Sound({
+	key = "ab_break_wood",
+	path = "ab_break_wood.ogg",
+})
+
+SMODS.Sound({
+	key = "ab_break_glass",
+	path = "ab_break_glass.ogg",
+})
+
+SMODS.Sound({
+	key = "ab_break_stone",
+	path = "ab_break_stone.ogg",
+})
+
+SMODS.Sound({
+	key = "ab_pig_hurt",
+	path = "ab_pig_hurt.ogg",
+})
+
+SMODS.Sound({
+	key = "ab_pig_die",
+	path = "ab_pig_die.ogg",
+})
+
+SMODS.Sound({
+	key = "ab_explosion",
+	path = "ab_explosion.ogg",
+})
+
+SMODS.Sound({
+	key = "ab_boost",
+	path = "ab_boost.ogg",
+})
+
+SMODS.Sound({
+	key = "ab_split",
+	path = "ab_split.ogg",
+})
+
+SMODS.Sound({
+	key = "ab_egg_drop",
+	path = "ab_egg_drop.ogg",
+})
+
+SMODS.Sound({
+	key = "ab_star",
+	path = "ab_star.ogg",
+})
+
+SMODS.Sound({
+	key = "ab_win",
+	path = "ab_win.ogg",
+})
+
+SMODS.Sound({
+	key = "ab_lose",
+	path = "ab_lose.ogg",
+})
+
+do
+
+local VW, VH = 1280, 720
+local GROUND = 610          -- Ground height
+local SLING = { x = 220, y = GROUND - 130 }
+local MAX_PULL = 130
+local POWER = 7.0           -- Launch power
+local CLOUD_TIME = 0.6      -- Cloud duration
+local CLOUD_SIZE = 110      -- Cloud size
+
+-- Physics
+local PPM = 50              -- Pixels per meter
+local GRAV = 800            -- Gravity
+local STEP = 1 / 120        -- Physics step
+local MAX_STEPS = 12        -- Max steps per frame
+local VEL_ITERS, POS_ITERS = 10, 8
+local PREWARM_STEPS = 480   -- Settle steps
+
+-- Results & stars
+local RESULT_TIME_LOST = 2.5
+local RESULT_TIME_WON = 5.0
+local STAR_DELAY, STAR_GAP = 0.6, 0.65
+local PIG_SCORE = 5000
+local BIRD_BONUS = 10000
+local BLOCK_SCORE = { glass = 500, wood = 700, stone = 1000, tnt = 1000 }
+local STAR2_BIRD_FRAC = 0.2
+local STAR3_BIRD_FRAC = 0.4
+
+-- Difficulty
+local MIN_PIGS, MAX_PIGS = 5, 7
+local BIRD_OFFSET = 0
+local HELMET_CHANCE = 0.4
+local PIG_HP = 2
+local HELMET_HP = 3         -- Helmet health
+local PIG_THR = 0.45        -- Pig damage threshold
+local PIG_FRAGILITY = 1.8   -- Pig damage multiplier
+local AIM_DOTS = 5
+
+-- TNT
+local TNT_INSIDE_CHANCE = 0.25
+local TNT_TOP_CHANCE = 0.15
+local TNT_BESIDE_PIG = 0.08
+local MIN_TNT = 1
+
+-- Explosions
+local BLAST_RADIUS = 110
+local BLAST_BLOCK_DAMAGE = 14   -- Block damage
+local BLAST_PIG_DAMAGE = 25
+local BLAST_PUSH = 700          -- Knockback
+local TNT_RADIUS = 135
+local EGG_BLAST, EGG_POWER = 85, 0.9
+
+-- Rolling
+local BIRD_ROLL_DRAG = 1.2      -- Roll slowdown
+
+-- Next-bird hop
+local HOP_DELAY, HOP_TIME = 0.25, 0.45
+local HOP_HEIGHT = 90
+
+-- Materials
+local MATS = {
+    glass = { density = 0.5, friction = 0.55, bounce = 0.02, hp = 2.5, thr = 0.35, fill = {0.65, 0.9, 1.0, 0.8},  line = {0.3, 0.6, 0.8, 1} },
+    wood  = { density = 0.8, friction = 1.15, bounce = 0.04, hp = 7,   thr = 0.8,  fill = {0.78, 0.52, 0.22, 1}, line = {0.42, 0.25, 0.08, 1} },
+    stone = { density = 2.0, friction = 1.25, bounce = 0.02, hp = 16,  thr = 1.6,  fill = {0.62, 0.64, 0.68, 1}, line = {0.3, 0.32, 0.36, 1} },
+    tnt   = { density = 0.9, friction = 0.8, bounce = 0.03, hp = 1.0, thr = 0.7,  fill = {0.9, 0.15, 0.1, 1},   line = {0.45, 0.02, 0.02, 1} },
+}
+
+-- Speed kept after smashing something
+local ABSORB = { glass = 0.85, wood = 0.65, stone = 0.45, tnt = 0.9, pig = 0.7 }
+
+local BIRDS = {
+    red    = { r = 19, colour = {0.88, 0.1, 0.1},   density = 1.5 },
+    yellow = { r = 19, colour = {1.0, 0.82, 0.1},   density = 1.2 },
+    black  = { r = 23, colour = {0.12, 0.12, 0.14}, density = 2.5 },
+    blue   = { r = 16, colour = {0.3, 0.6, 1.0},    density = 1.0 },
+    white  = { r = 22, colour = {0.95, 0.95, 0.95}, density = 1.5 },
+}
+
+local BIRD_POOL = { "red", "red", "red", "yellow", "yellow", "blue", "blue", "white", "white" }
+
+G.BIRDS_GAME = {
+    active = false,
+    state = "idle", -- "briefing" | "playing" | "won" | "lost"
+    world = nil, accum = 0, events = {}, blasts = {},
+    blocks = {}, pigs = {}, queue = {}, particles = {}, clouds = {},
+    flying = {}, eggs = {},
+    dragging = false, pull_x = 0, pull_y = 0,
+    idle_timer = 0, empty_time = 0, result_timer = 0, clock = 0,
+    hop_t = 10,
+    score = 0, stars = 0, stars_shown = 0, bird_bonus = 0, star2 = 0, star3 = 0,
+    font = nil, big_font = nil, images = nil,
+}
+
+local B = G.BIRDS_GAME
+
+local function hop_k()
+    return math.max(0, math.min(1, (B.hop_t - HOP_DELAY) / HOP_TIME))
+end
+
+-- Sound helper
+local SFX_GAP = 0.05
+local sfx_last = {}
+local function sfx(name, vol, pitch, gap)
+    if config and config.sfx == false then return end
+    local now = love.timer.getTime()
+    if sfx_last[name] and now - sfx_last[name] < (gap or SFX_GAP) then return end
+    sfx_last[name] = now
+    play_sound("fn_" .. name, (pitch or 1) * (0.94 + math.random() * 0.12), vol or 1)
+end
+
+local HIT_SND   = { glass = "ab_hit_glass",   wood = "ab_hit_wood",   stone = "ab_hit_stone", tnt = "ab_hit_wood" }
+local BREAK_SND = { glass = "ab_break_glass", wood = "ab_break_wood", stone = "ab_break_stone" }
+
+local function load_images()
+    local out = {}
+    local names = { "bg", "sling", "red", "yellow", "black", "blue", "white", "egg", "pig", "pig_hurt", "pig_critical", "pig_helmet", "pig_helmet_hurt", "pig_cloud", "glass", "wood", "stone", "tnt" }
+    for _, name in ipairs(names) do
+        local ok, img = pcall(function()
+            local f = NFS.newFileData(SMODS.Mods["Fortlatro"].path .. "/customimages/ab_" .. name .. ".png")
+            local i = love.graphics.newImage(love.image.newImageData(f))
+            i:setFilter("linear", "linear")
+            return i
+        end)
+        if ok then out[name] = img end
+    end
+    return out
+end
+
+local function mouse_pos()
+    local rw, rh = love.graphics.getDimensions()
+    local mx, my = love.mouse.getPosition()
+    return mx * (VW / rw), my * (VH / rh)
+end
+
+local function burst(x, y, colour, n)
+    for _ = 1, n do
+        local a = math.random() * math.pi * 2
+        local s = 60 + math.random() * 260
+        B.particles[#B.particles + 1] = {
+            x = x, y = y, vx = math.cos(a) * s, vy = math.sin(a) * s,
+            life = 0.3 + math.random() * 0.4, size = 4 + math.random() * 6, colour = colour,
+        }
+    end
+end
+
+local function destroy_body(o)
+    if o.body and not o.body:isDestroyed() then o.body:destroy() end
+end
+
+-- =========================
+-- Damage
+-- =========================
+local explode
+
+local function damage_block(b, amount)
+    if b.dead or amount <= 0 then return end
+    b.hp = b.hp - amount
+    if b.hp <= 0 then
+        b.dead = true
+        B.score = B.score + BLOCK_SCORE[b.mat]
+        local cx, cy = b.body:getPosition()
+        burst(cx, cy, MATS[b.mat].fill, 8)
+        if BREAK_SND[b.mat] then sfx(BREAK_SND[b.mat], 0.9) end
+        if b.mat == "tnt" then
+            B.blasts[#B.blasts + 1] = { x = cx, y = cy, r = TNT_RADIUS, power = 1 }
+        end
+    end
+end
+
+local function damage_pig(p, amount)
+    if p.dead or amount <= 0 then return end
+    p.hp = p.hp - amount
+    local px, py = p.body:getPosition()
+    if p.hp <= 0 then
+        p.dead = true
+        B.score = B.score + PIG_SCORE
+        if B.images.pig_cloud then
+            B.clouds[#B.clouds + 1] = { x = px, y = py, t = 0 }
+        else
+            burst(px, py, {0.45, 0.9, 0.25, 1}, 14)
+        end
+        sfx("ab_pig_die", 1, 1, 0.08)
+    elseif amount >= 0.5 then
+        burst(px, py - p.r, {1, 1, 1, 1}, 6)
+        sfx("ab_pig_hurt", 0.8, 1, 0.1)
+    end
+end
+
+-- Explosion
+explode = function(x, y, radius, power)
+    power = power or 1
+    burst(x, y, {1, 0.55, 0.05, 1}, 40)
+    sfx("ab_explosion", math.min(1, 0.45 + 0.55 * power * radius / 120), 1.15 - 0.3 * math.min(1, radius / 135), 0.08)
+
+    local function shove(o, bx, by, falloff, spin)
+        local d = math.max(1, math.sqrt((bx - x) ^ 2 + (by - y) ^ 2))
+        local m = o.body:getMass()
+        local dv = BLAST_PUSH * falloff
+        o.body:applyLinearImpulse((bx - x) / d * m * dv, (by - y) / d * m * dv - m * 120 * falloff)
+        o.body:setAngularVelocity(o.body:getAngularVelocity() + (math.random() - 0.5) * spin * falloff)
+    end
+
+    for _, b in ipairs(B.blocks) do
+        if not b.dead then
+            local bx, by = b.body:getPosition()
+            local dist = math.max(0, math.sqrt((bx - x) ^ 2 + (by - y) ^ 2) - math.max(b.w, b.h) / 2)
+            if dist <= radius then
+                local falloff = (1 - 0.5 * dist / radius) * power
+                damage_block(b, BLAST_BLOCK_DAMAGE * falloff)
+                if not b.dead then shove(b, bx, by, falloff, 6) end
+            end
+        end
+    end
+
+    for _, p in ipairs(B.pigs) do
+        if not p.dead then
+            local px, py = p.body:getPosition()
+            local dist = math.sqrt((px - x) ^ 2 + (py - y) ^ 2)
+            if dist <= radius + p.r then
+                local falloff = (1 - 0.7 * dist / (radius + p.r)) * power
+                damage_pig(p, BLAST_PIG_DAMAGE * falloff)
+                if not p.dead then shove(p, px, py, falloff, 8) end
+            end
+        end
+    end
+end
+
+-- =========================
+-- Collision
+-- =========================
+local function begin_contact(fa, fb, contact)
+    local a, b = fa:getUserData(), fb:getUserData()
+    if not a or not b then return end
+
+    if a.cls == "egg" then a.boom = true end
+    if b.cls == "egg" then b.boom = true end
+
+    local x, y = contact:getPositions()
+    if not x then return end
+    local nx, ny = contact:getNormal()
+    local ba, bb = fa:getBody(), fb:getBody()
+    local vax, vay = ba:getLinearVelocityFromWorldPoint(x, y)
+    local vbx, vby = bb:getLinearVelocityFromWorldPoint(x, y)
+    local closing = (vax - vbx) * nx + (vay - vby) * ny
+    if closing <= 0 then return end
+
+    local ma, mb = ba:getMass(), bb:getMass()
+    local mr
+    if ma <= 0 then mr = mb elseif mb <= 0 then mr = ma else mr = ma * mb / (ma + mb) end
+
+    local e = { a = a, b = b, closing = closing, mr = mr }
+    if a.cls == "bird" then
+        local vx, vy = ba:getLinearVelocity()
+        e.pre = { bird = a, vx = vx, vy = vy }
+    elseif b.cls == "bird" then
+        local vx, vy = bb:getLinearVelocity()
+        e.pre = { bird = b, vx = vx, vy = vy }
+    end
+    B.events[#B.events + 1] = e
+end
+
+local function process_events()
+    local evs = B.events
+    B.events = {}
+    for _, e in ipairs(evs) do
+        local J = e.mr * e.closing / PPM
+        if J > 0.05 then
+            local died = false
+            for pass = 1, 2 do
+                local o, other = e.a, e.b
+                if pass == 2 then o, other = e.b, e.a end
+                if not o.dead and (o.cls == "pig" or o.cls == "block") then
+                    local thr = (o.cls == "pig") and PIG_THR or MATS[o.mat].thr
+                    local dmg = J - thr
+                    if o.cls == "pig" then dmg = dmg * PIG_FRAGILITY end
+                    if dmg > 0 then
+                        if o.cls == "pig" then damage_pig(o, dmg) else damage_block(o, dmg) end
+                        if o.dead then died = true end
+                        -- Plow through
+                        if o.dead and other.cls == "bird" and e.pre and e.pre.bird == other
+                            and other.body and not other.body:isDestroyed() then
+                            local k = ABSORB[(o.cls == "pig") and "pig" or o.mat]
+                            other.body:setLinearVelocity(e.pre.vx * k, e.pre.vy * k)
+                        end
+                    end
+                end
+            end
+
+            -- Hit sound
+            if not died and J > 0.25 then
+                local mat = (e.a.cls == "block" and e.a.mat) or (e.b.cls == "block" and e.b.mat)
+                if mat then
+                    sfx(HIT_SND[mat], math.min(1, 0.25 + J * 0.12))
+                end
+            end
+        end
+    end
+end
+
+local function flush_blasts()
+    local guard = 0
+    while #B.blasts > 0 and guard < 200 do
+        guard = guard + 1
+        local bl = table.remove(B.blasts, 1)
+        explode(bl.x, bl.y, bl.r, bl.power)
+    end
+end
+
+-- =========================
+-- Body Builders
+-- =========================
+local function make_body(x, y)
+    return love.physics.newBody(B.world, x, y, "dynamic")
+end
+
+local function add_block(x, y, w, h, mat)
+    local m = MATS[mat]
+    local b = { cls = "block", mat = mat, w = w, h = h, hp = m.hp }
+    b.body = make_body(x + w / 2, y + h / 2)
+    b.body:setLinearDamping(1.1)
+    b.body:setAngularDamping(4.0)
+    b.fixture = love.physics.newFixture(b.body, love.physics.newRectangleShape(w, h), m.density)
+    b.fixture:setFriction(m.friction)
+    b.fixture:setRestitution(m.bounce)
+    b.fixture:setUserData(b)
+    B.blocks[#B.blocks + 1] = b
+end
+
+local function add_pig(x, floor_y)
+    local helmet = math.random() < HELMET_CHANCE
+    local p = {
+        cls = "pig", r = 20, helmet = helmet,
+        hp = PIG_HP + (helmet and HELMET_HP or 0),
+    }
+    p.body = make_body(x, floor_y - p.r)
+    p.fixture = love.physics.newFixture(p.body, love.physics.newCircleShape(p.r), 0.7)
+    p.fixture:setFriction(0.6)
+    p.fixture:setRestitution(0.1)
+    p.fixture:setUserData(p)
+    p.body:setLinearDamping(0.4)
+    p.body:setAngularDamping(1.5)
+    B.pigs[#B.pigs + 1] = p
+end
+
+local function add_tnt(x, floor_y)
+    add_block(x - 18, floor_y - 36, 36, 36, "tnt")
+end
+
+local function new_bird(kind, x, y, vx, vy, opts)
+    local d = BIRDS[kind]
+    local bird = {
+        cls = "bird", kind = kind, r = (opts and opts.r) or d.r,
+        life = 0, slow = 0, used = false, touch = false,
+    }
+    if opts and opts.clone then bird.clone, bird.used = true, true end
+    bird.body = make_body(x, y)
+    bird.body:setBullet(true)
+    bird.fixture = love.physics.newFixture(bird.body, love.physics.newCircleShape(bird.r), d.density)
+    bird.fixture:setFriction(0.7)
+    bird.fixture:setRestitution(0.25)
+    bird.fixture:setGroupIndex(-1)
+    bird.fixture:setUserData(bird)
+    bird.body:setAngularDamping(0.8)
+    bird.body:setLinearVelocity(vx, vy)
+    B.flying[#B.flying + 1] = bird
+    return bird
+end
+
+local function new_egg(x, y, vx, vy)
+    local e = { cls = "egg", r = 10, boom = false }
+    e.body = make_body(x, y)
+    e.body:setBullet(true)
+    e.fixture = love.physics.newFixture(e.body, love.physics.newCircleShape(e.r), 1.0)
+    e.fixture:setRestitution(0)
+    e.fixture:setGroupIndex(-1)
+    e.fixture:setUserData(e)
+    e.body:setLinearVelocity(vx, vy)
+    B.eggs[#B.eggs + 1] = e
+end
+
+-- =========================
+-- Level Generation
+-- =========================
+local function random_mat()
+    local roll = math.random()
+    if roll < 0.025 then return "glass" elseif roll < 0.68 then return "wood" else return "stone" end
+end
+
+local function destroy_world()
+    if B.world and not B.world:isDestroyed() then B.world:destroy() end
+    B.world = nil
+end
+
+local function generate_level()
+    destroy_world()
+    B.blocks, B.pigs, B.queue, B.particles, B.clouds = {}, {}, {}, {}, {}
+    B.flying, B.eggs, B.dragging = {}, {}, false
+    B.events, B.blasts, B.accum = {}, {}, 0
+    B.idle_timer, B.empty_time, B.result_timer = 0, 0, 0
+    B.score, B.stars, B.stars_shown, B.bird_bonus = 0, 0, 0, 0
+    B.hop_t = 10
+
+    if not B.meter_set then
+        love.physics.setMeter(PPM)
+        B.meter_set = true
+    end
+    B.world = love.physics.newWorld(0, GRAV, true)
+    B.world:setCallbacks(begin_contact)
+
+    -- Ground
+    local gbody = love.physics.newBody(B.world, VW / 2, GROUND + 200, "static")
+    local gfix = love.physics.newFixture(gbody, love.physics.newRectangleShape(8000, 400))
+    gfix:setFriction(0.9)
+    gfix:setRestitution(0.1)
+    gfix:setUserData({ cls = "ground" })
+
+    -- Fort layouts
+    local layouts = {
+        { {650, 150}, {900, 175}, {1110, 125} },
+        { {700, 190}, {1030, 190} },
+        { {640, 125}, {850, 220}, {1110, 130} },
+        { {730, 210}, {1060, 150} },
+        { {650, 170}, {930, 145}, {1110, 110} },
+        { {820, 250} },
+        { {680, 205}, {1030, 205} },
+        { {630, 130}, {820, 150}, {1050, 190} },
+        { {760, 145}, {1010, 235} },
+        { {650, 230}, {1010, 125} },
+        { {800, 135}, {1010, 135}, {1170, 95} },
+        { {700, 245}, {1050, 210} },
+    }
+
+    local layout = layouts[math.random(#layouts)]
+
+    -- Keep forts on screen
+    local min_fort_x, max_fort_x = math.huge, -math.huge
+    for _, structure in ipairs(layout) do
+        local sx = structure[1]
+        local sw = math.max(150, math.min(structure[2], 190))
+        min_fort_x = math.min(min_fort_x, sx)
+        max_fort_x = math.max(max_fort_x, sx + sw)
+    end
+
+    local safe_left = 440
+    local safe_right = VW - 100
+    local desired_center = 830
+    local shift = desired_center - (min_fort_x + max_fort_x) / 2
+    if min_fort_x + shift < safe_left then
+        shift = safe_left - min_fort_x
+    end
+    if max_fort_x + shift > safe_right then
+        shift = safe_right - max_fort_x
+    end
+
+    local shifted_layout = {}
+    for i, structure in ipairs(layout) do
+        shifted_layout[i] = { structure[1] + shift, structure[2] }
+    end
+    layout = shifted_layout
+    B.level_layout = layout
+    local spots = {}
+
+    local function block(x, y, w, h, mat)
+        add_block(x, y, w, h, mat or random_mat())
+    end
+
+    local function beam(x1, y1, x2, y2, thick, mat)
+        local dx, dy = x2 - x1, y2 - y1
+        local length = math.sqrt(dx * dx + dy * dy)
+        local angle = math.atan2 and math.atan2(dy, dx) or math.atan(dy / (dx == 0 and 0.0001 or dx))
+        block((x1 + x2) / 2 - length / 2, (y1 + y2) / 2 - thick / 2, length, thick, mat)
+        B.blocks[#B.blocks].body:setAngle(angle)
+    end
+
+    local function support(x, base, height, thick, mat)
+        block(x, base - height, thick, height, mat)
+    end
+
+    local function platform(x, base, width, thick, mat)
+        block(x, base - thick, width, thick, mat)
+    end
+
+    local function add_spot(x, floor_y, inside)
+        spots[#spots + 1] = { x = x, y = floor_y, inside = inside or false }
+    end
+
+    local function build_fort(tx, width)
+        local base = GROUND
+        local w = math.max(150, math.min(width, 190))
+        local stone, wood = "stone", "wood"
+        local post = 22
+        local deck = 20
+        local style = math.random(1, 6)
+
+        block(tx - 8, base - 16, w + 16, 16, stone)
+
+        local function level(y, height, material, platform_material)
+            support(tx + 8, y, height, post, material)
+            support(tx + w - post - 8, y, height, post, material)
+            platform(tx, y - height, w, deck, platform_material or wood)
+            return y - height - deck
+        end
+
+        if style == 1 then
+            -- Pig house
+            local y = level(base, 82, stone, wood)
+            add_spot(tx + w / 2, base - 82, true)
+            if math.random() < 0.7 then
+                support(tx + 18, y, 54, 18, wood)
+                support(tx + w - 40, y, 54, 18, wood)
+                platform(tx + 8, y - 54, w - 16, deck, stone)
+                add_spot(tx + w / 2, y - 54 - deck, false)
+            else
+                add_spot(tx + w / 2, y, false)
+            end
+
+        elseif style == 2 then
+            -- Bridge
+            support(tx + 8, base, 96, 22, stone)
+            support(tx + w / 2 - 10, base, 96, 20, wood)
+            support(tx + w - post - 8, base, 96, 22, stone)
+            platform(tx, base - 96, w, deck, wood)
+            add_spot(tx + w * 0.28, base - 96, true)
+            add_spot(tx + w * 0.72, base - 96, true)
+            if math.random() < 0.6 then
+                support(tx + 22, base - 96 - deck, 48, 18, wood)
+                support(tx + w - 42, base - 96 - deck, 48, 18, wood)
+                platform(tx + 10, base - 96 - deck - 48, w - 20, deck, stone)
+                add_spot(tx + w / 2, base - 96 - deck - 48 - deck, false)
+            end
+
+        elseif style == 3 then
+            -- Two-storey tower
+            local y = level(base, 76, stone, stone)
+            add_spot(tx + w / 2, base - 76, true)
+            support(tx + 8, y, 64, 18, wood)
+            support(tx + w - post - 8, y, 64, 18, wood)
+            platform(tx, y - 64, w, deck, wood)
+            add_spot(tx + w / 2, y - 64 - deck, false)
+
+        elseif style == 4 then
+            -- Bunker
+            support(tx + 8, base, 88, 24, stone)
+            support(tx + w - post - 8, base, 88, 24, stone)
+            platform(tx - 2, base - 88, w + 4, 24, stone)
+            add_spot(tx + w / 2, base - 88, true)
+            if math.random() < 0.5 then
+                support(tx + 30, base - 112, 42, 18, wood)
+                support(tx + w - 52, base - 112, 42, 18, wood)
+                platform(tx + 18, base - 154, w - 36, deck, wood)
+                add_spot(tx + w / 2, base - 154 - deck, false)
+            end
+
+        elseif style == 5 then
+            -- Two bays
+            local mid = tx + w / 2 - 10
+            support(tx + 8, base, 72, 22, stone)
+            support(mid, base, 72, 22, stone)
+            support(tx + w - post - 8, base, 72, 22, stone)
+            platform(tx, base - 72, w, deck, wood)
+            add_spot(tx + w * 0.27, base - 72, true)
+            add_spot(tx + w * 0.73, base - 72, true)
+            support(tx + 18, base - 72 - deck, 46, 18, wood)
+            support(tx + w - 40, base - 72 - deck, 46, 18, wood)
+            platform(tx + 8, base - 72 - deck - 46, w - 16, deck, stone)
+            add_spot(tx + w / 2, base - 72 - deck - 46 - deck, false)
+
+        else
+            -- Watchtower
+            local y = level(base, 70, stone, wood)
+            add_spot(tx + w / 2, base - 70, true)
+            y = level(y, 62, wood, stone)
+            add_spot(tx + w / 2, y + deck, true)
+            add_spot(tx + w / 2, y, false)
+        end
+    end
+
+    for _, structure in ipairs(layout) do
+        build_fort(structure[1], structure[2])
+    end
+
+    for i = #spots, 2, -1 do
+        local j = math.random(i)
+        spots[i], spots[j] = spots[j], spots[i]
+    end
+    local pig_count = math.min(#spots, math.random(MIN_PIGS, MAX_PIGS))
+
+    local tnt_count = 0
+    local free = {}
+    for i, spot in ipairs(spots) do
+        if i <= pig_count then
+            add_pig(spot.x, spot.y)
+            if not spot.inside and math.random() < TNT_BESIDE_PIG then
+                local side = math.random() < 0.5 and -1 or 1
+                add_tnt(spot.x + side * 40, spot.y)
+                tnt_count = tnt_count + 1
+            end
+        elseif math.random() < (spot.inside and TNT_INSIDE_CHANCE or TNT_TOP_CHANCE) then
+            add_tnt(spot.x, spot.y)
+            tnt_count = tnt_count + 1
+        else
+            free[#free + 1] = spot
+        end
+    end
+    while tnt_count < MIN_TNT and #free > 0 do
+        local spot = table.remove(free)
+        add_tnt(spot.x, spot.y)
+        tnt_count = tnt_count + 1
+    end
+
+    -- Birds
+    for _ = 1, 4 do
+        B.queue[#B.queue + 1] = BIRD_POOL[math.random(#BIRD_POOL)]
+    end
+    B.queue[#B.queue + 1] = "black"
+
+    local birds = #B.queue
+    B.star2 = pig_count * PIG_SCORE + math.ceil(birds * STAR2_BIRD_FRAC) * BIRD_BONUS
+    B.star3 = pig_count * PIG_SCORE + math.ceil(birds * STAR3_BIRD_FRAC) * BIRD_BONUS
+
+    -- Settle the forts
+    local quiet_steps = 0
+    for _ = 1, PREWARM_STEPS do
+        B.world:update(STEP, VEL_ITERS, POS_ITERS)
+        local quiet = true
+        for _, b in ipairs(B.blocks) do
+            if not b.dead then
+                local vx, vy = b.body:getLinearVelocity()
+                if vx * vx + vy * vy > 36 or math.abs(b.body:getAngularVelocity()) > 0.12 then
+                    quiet = false
+                    break
+                end
+            end
+        end
+        if quiet then
+            for _, p in ipairs(B.pigs) do
+                if not p.dead then
+                    local vx, vy = p.body:getLinearVelocity()
+                    if vx * vx + vy * vy > 36 or math.abs(p.body:getAngularVelocity()) > 0.12 then
+                        quiet = false
+                        break
+                    end
+                end
+            end
+        end
+        if quiet then
+            quiet_steps = quiet_steps + 1
+            if quiet_steps >= 45 then break end
+        else
+            quiet_steps = 0
+        end
+    end
+
+    -- Freeze until hit
+    for _, b in ipairs(B.blocks) do
+        if not b.dead then
+            b.body:setLinearVelocity(0, 0)
+            b.body:setAngularVelocity(0)
+            b.body:setAwake(false)
+        end
+    end
+    for _, p in ipairs(B.pigs) do
+        if not p.dead then
+            p.body:setLinearVelocity(0, 0)
+            p.body:setAngularVelocity(0)
+            p.body:setAwake(false)
+        end
+    end
+    B.events = {}
+end
+
+-- =========================
+-- Initialization
+-- =========================
+local FONT_PATH = "assets/fonts/angrybirds-regular.ttf"
+local function make_font(size)
+    local ok, font = pcall(function()
+        local fd = NFS.newFileData(SMODS.Mods["Fortlatro"].path .. FONT_PATH)
+        return love.graphics.newFont(love.font.newTrueTypeRasterizer(fd, size))
+    end)
+    if ok and font then return font end
+    return love.graphics.newFont(size)
+end
+
+G.FUNCS.start_birds_game = function()
+    if not love.physics then
+        print("[Fortlatro] love.physics is not available, Angry Birds can't start")
+        return
+    end
+    if not B.font then
+        B.font = make_font(30)
+        B.big_font = make_font(60)
+    end
+    B.images = B.images or load_images()
+    generate_level()
+    B.active = true
+    B.state = "briefing"
+end
+
+local function close_game()
+    B.active = false
+    B.state = "idle"
+    destroy_world()
+    B.blocks, B.pigs, B.queue, B.particles, B.clouds = {}, {}, {}, {}, {}
+    B.flying, B.eggs, B.dragging = {}, {}, false
+    B.events, B.blasts = {}, {}
+end
+
+local function launch()
+    local kind = table.remove(B.queue, 1)
+    B.hop_t = 0
+    local pull = math.sqrt(B.pull_x ^ 2 + B.pull_y ^ 2) / MAX_PULL
+    sfx("ab_launch", 0.5 + 0.5 * pull, 1.1 - 0.2 * pull, 0)
+    new_bird(kind, SLING.x + B.pull_x, SLING.y + B.pull_y, -B.pull_x * POWER, -B.pull_y * POWER)
+    B.idle_timer = 0
+end
+
+-- Bird abilities
+local function use_ability()
+    local count = #B.flying
+    for i = 1, count do
+        local bird = B.flying[i]
+        if bird and not bird.used and not bird.remove then
+            local x, y = bird.body:getPosition()
+            local vx, vy = bird.body:getLinearVelocity()
+
+            if bird.kind == "yellow" then
+                bird.used = true
+                bird.body:setLinearVelocity(vx * 1.7, vy * 1.7)
+                sfx("ab_boost", 1, 1, 0)
+                burst(x, y, {1, 0.9, 0.3, 1}, 10)
+
+            elseif bird.kind == "black" then
+                bird.used = true
+                explode(x, y, BLAST_RADIUS)
+                bird.remove = true
+
+            elseif bird.kind == "blue" then
+                -- Split
+                bird.used = true
+                local speed = math.sqrt(vx ^ 2 + vy ^ 2)
+                local ang = math.atan2(vy, vx)
+                for _, side in ipairs({ -1, 1 }) do
+                    local a = ang + side * 0.28
+                    new_bird("blue", x - math.sin(ang) * side * 14, y + math.cos(ang) * side * 14,
+                        math.cos(a) * speed, math.sin(a) * speed, { clone = true, r = bird.r })
+                end
+                burst(x, y, {0.4, 0.7, 1, 1}, 10)
+                sfx("ab_split", 1, 1, 0)
+
+            elseif bird.kind == "white" then
+                -- Drop egg
+                bird.used = true
+                new_egg(x, y + bird.r + 12, vx * 0.25, 220)
+                bird.flyaway = true
+                bird.body:setGravityScale(0)
+                bird.body:setLinearVelocity(vx * 0.5, -300)
+                burst(x, y, {1, 1, 1, 1}, 10)
+                sfx("ab_egg_drop", 1, 1, 0)
+            end
+        end
+    end
+end
+
+-- =========================
+-- Update Loop
+-- =========================
+
+local function update_bird(bird, dt)
+    bird.life = bird.life + dt
+    local body = bird.body
+    local x, y = body:getPosition()
+    local vx, vy = body:getLinearVelocity()
+
+    if bird.flyaway then
+        -- White bird fly away
+        vy = math.max(-750, vy - 1500 * dt)
+        vx = vx * math.max(0, 1 - 1.5 * dt)
+        body:setLinearVelocity(vx, vy)
+        return y < -150 or bird.life > 8
+    end
+
+    -- Rolling drag
+    bird.touch = false
+    for _, c in ipairs(body:getContacts()) do
+        if c:isTouching() then bird.touch = true break end
+    end
+    if bird.touch then
+        vx = vx * math.max(0, 1 - BIRD_ROLL_DRAG * dt)
+        body:setLinearVelocity(vx, vy)
+        body:setAngularVelocity(body:getAngularVelocity() * math.max(0, 1 - 2 * dt))
+    end
+
+    local slow = vx * vx + vy * vy < 70 * 70
+    bird.slow = slow and bird.slow + dt or 0
+    if bird.slow > 0.7 or bird.life > 8 or x > VW + 120 or x < -120 or y > VH + 200 then
+        if bird.kind == "black" and not bird.used and x > 0 and x < VW then
+            explode(x, y, BLAST_RADIUS)
+        else
+            burst(x, y, {1, 1, 1, 1}, 8)
+        end
+        return true
+    end
+    return false
+end
+
+-- Eggs
+local function update_eggs()
+    for i = #B.eggs, 1, -1 do
+        local e = B.eggs[i]
+        local x, y = e.body:getPosition()
+        if e.boom or x < -50 or x > VW + 50 or y > VH + 100 then
+            table.remove(B.eggs, i)
+            destroy_body(e)
+            if e.boom then explode(x, y, EGG_BLAST, EGG_POWER) end
+        end
+    end
+end
+
+local function cleanup_dead()
+    for i = #B.blocks, 1, -1 do
+        local b = B.blocks[i]
+        if not b.dead then
+            local x, y = b.body:getPosition()
+            if x < -200 or x > VW + 300 or y > VH + 300 then b.dead = true end
+        end
+        if b.dead then
+            destroy_body(b)
+            table.remove(B.blocks, i)
+        end
+    end
+    for i = #B.pigs, 1, -1 do
+        local p = B.pigs[i]
+        if not p.dead then
+            local x, y = p.body:getPosition()
+            -- Off screen = dead
+            if x < -p.r or x > VW + p.r or y < -p.r or y > VH + p.r then
+                damage_pig(p, 1e9)
+            end
+        end
+        if p.dead then
+            destroy_body(p)
+            table.remove(B.pigs, i)
+        end
+    end
+end
+
+local function physics_step()
+    B.world:update(STEP, VEL_ITERS, POS_ITERS)
+    process_events()
+    flush_blasts()
+    update_eggs()
+    flush_blasts()
+    cleanup_dead()
+end
+
+local function anything_moving()
+    for _, b in ipairs(B.blocks) do
+        local vx, vy = b.body:getLinearVelocity()
+        if vx * vx + vy * vy > 25 * 25 or math.abs(b.body:getAngularVelocity()) > 0.6 then return true end
+    end
+    for _, p in ipairs(B.pigs) do
+        local vx, vy = p.body:getLinearVelocity()
+        if vx * vx + vy * vy > 25 * 25 then return true end
+    end
+    return false
+end
+
+local function update_game(dt)
+    B.clock = B.clock + dt
+    for i = #B.particles, 1, -1 do
+        local q = B.particles[i]
+        q.life = q.life - dt
+        q.vy = q.vy + GRAV * 0.6 * dt
+        q.x, q.y = q.x + q.vx * dt, q.y + q.vy * dt
+        if q.life <= 0 then table.remove(B.particles, i) end
+    end
+
+    for i = #B.clouds, 1, -1 do
+        local c = B.clouds[i]
+        c.t = c.t + dt
+        if c.t >= CLOUD_TIME then table.remove(B.clouds, i) end
+    end
+
+    if B.state == "briefing" then return end
+
+    B.hop_t = B.hop_t + dt
+
+    if B.state == "won" or B.state == "lost" then
+        B.result_timer = B.result_timer + dt
+        if B.state == "won" then
+            local due = math.floor((B.result_timer - STAR_DELAY) / STAR_GAP) + 1
+            while B.stars_shown < math.min(due, B.stars) do
+                B.stars_shown = B.stars_shown + 1
+                sfx("ab_star", 1, 1 + 0.18 * (B.stars_shown - 1), 0)
+            end
+        end
+        if B.result_timer >= (B.state == "won" and RESULT_TIME_WON or RESULT_TIME_LOST) then
+            local failed = B.state == "lost"
+            close_game()
+            if failed and G.GAME and not G.GAME.Practice then
+                G.GAME.ForcedFail = true
+            end
+        end
+        return
+    end
+
+    if not B.world then return end
+
+    if B.dragging then
+        local mx, my = mouse_pos()
+        local dx, dy = mx - SLING.x, my - SLING.y
+        local d = math.sqrt(dx * dx + dy * dy)
+        if d > MAX_PULL then dx, dy = dx / d * MAX_PULL, dy / d * MAX_PULL end
+        B.pull_x, B.pull_y = dx, dy
+        if not love.mouse.isDown(1) then
+            B.dragging = false
+            if d > 25 then launch() end
+        end
+    end
+
+    for i = #B.flying, 1, -1 do
+        local fb = B.flying[i]
+        if fb.remove or update_bird(fb, dt) then
+            destroy_body(fb)
+            table.remove(B.flying, i)
+        end
+    end
+
+    -- Physics
+    B.accum = B.accum + dt
+    local n = 0
+    while B.accum >= STEP and n < MAX_STEPS do
+        physics_step()
+        B.accum = B.accum - STEP
+        n = n + 1
+    end
+    if n >= MAX_STEPS then B.accum = 0 end
+
+    local moving = anything_moving()
+
+    if #B.pigs == 0 and #B.clouds == 0 then
+        B.state = "won"
+        B.dragging = false
+        B.bird_bonus = #B.queue * BIRD_BONUS
+        B.score = B.score + B.bird_bonus
+        B.stars = B.score >= B.star3 and 3 or (B.score >= B.star2 and 2 or 1)
+        B.stars_shown = 0
+        B.result_timer = 0
+        sfx("ab_win", 1, 1, 0)
+    elseif #B.pigs > 0 and #B.queue == 0 and #B.flying == 0 and #B.eggs == 0 then
+        B.empty_time = B.empty_time + dt
+        B.idle_timer = moving and 0 or B.idle_timer + dt
+        if B.idle_timer >= 1.5 or B.empty_time >= 10 then
+            B.state = "lost"
+            B.stars = 0
+            B.result_timer = 0
+            sfx("ab_lose", 1, 1, 0)
+        end
+    end
+end
+
+local old_update = love.update or function() end
+function love.update(dt)
+    old_update(dt)
+    if not B.active then return end
+    if G.SETTINGS and G.SETTINGS.paused then return end
+    update_game(math.min(dt, 1 / 30))
+end
+
+-- =========================
+-- Drawing Loop
+-- =========================
+local function draw_bird(kind, x, y, scale, rot)
+    local lg = love.graphics
+    local r = BIRDS[kind].r * (scale or 1)
+    local img = B.images[kind]
+    lg.setColor(1, 1, 1, 1)
+    if img then
+        local s = r * 2.7 / img:getWidth()
+        lg.draw(img, x, y, rot or 0, s, s, img:getWidth() / 2, img:getHeight() / 2)
+    else
+        lg.setColor(BIRDS[kind].colour)
+        lg.circle("fill", x, y, r)
+        lg.setColor(0, 0, 0, 1)
+        lg.setLineWidth(2)
+        lg.circle("line", x, y, r)
+    end
+end
+
+local function draw_egg(e)
+    local lg = love.graphics
+    local img = B.images.egg
+    local x, y = e.body:getPosition()
+    local rot = e.body:getAngle()
+    lg.setColor(1, 1, 1, 1)
+    if img then
+        local s = e.r * 2.6 / img:getWidth()
+        lg.draw(img, x, y, rot, s, s, img:getWidth() / 2, img:getHeight() / 2)
+    else
+        lg.push()
+        lg.translate(x, y)
+        lg.rotate(rot)
+        lg.setColor(1, 1, 0.92, 1)
+        lg.ellipse("fill", 0, 0, e.r * 0.85, e.r * 1.15)
+        lg.setColor(0.6, 0.55, 0.4, 1)
+        lg.setLineWidth(2)
+        lg.ellipse("line", 0, 0, e.r * 0.85, e.r * 1.15)
+        lg.pop()
+    end
+end
+
+local function pig_sprite(p)
+    if p.helmet and p.hp > PIG_HP then
+        if p.hp > PIG_HP + HELMET_HP * 0.6 then return B.images.pig_helmet end
+        return B.images.pig_helmet_hurt or B.images.pig_helmet
+    end
+    local f = p.hp / PIG_HP
+    if f > 0.7 then return B.images.pig end
+    if f > 0.35 then return B.images.pig_hurt or B.images.pig end
+    return B.images.pig_critical or B.images.pig_hurt or B.images.pig
+end
+
+local function draw_pig(p)
+    local lg = love.graphics
+    local img = pig_sprite(p)
+    local x, y = p.body:getPosition()
+    local rot = p.body:getAngle()
+    lg.setColor(1, 1, 1, 1)
+    if img then
+        local s = p.r * 2.7 / img:getWidth()
+        lg.draw(img, x, y, rot, s, s, img:getWidth() / 2, img:getHeight() / 2)
+    else
+        lg.setColor(0.5, 0.88, 0.25, 1)
+        lg.circle("fill", x, y, p.r)
+    end
+end
+
+local function draw_cloud(c)
+    local img = B.images.pig_cloud
+    if not img then return end
+    local k = c.t / CLOUD_TIME
+    local grow = 1 - (1 - k) ^ 3
+    local s = CLOUD_SIZE * (0.45 + 0.55 * grow) / img:getWidth()
+    love.graphics.setColor(1, 1, 1, k < 0.5 and 1 or (1 - k) * 2)
+    love.graphics.draw(img, c.x, c.y - 20 * k, 0, s, s, img:getWidth() / 2, img:getHeight() / 2)
+end
+
+local function draw_block(b)
+    local lg = love.graphics
+    local m = MATS[b.mat]
+    local img = B.images[b.mat]
+    local cx, cy = b.body:getPosition()
+    local ang = b.body:getAngle()
+
+    lg.setColor(1, 1, 1, 1)
+    if img then
+        local iw, ih = img:getDimensions()
+        if b.h > b.w and b.mat ~= "tnt" then
+            lg.draw(img, cx, cy, ang + math.pi / 2, b.h / iw, b.w / ih, iw / 2, ih / 2)
+        else
+            lg.draw(img, cx, cy, ang, b.w / iw, b.h / ih, iw / 2, ih / 2)
+        end
+    else
+        lg.push()
+        lg.translate(cx, cy)
+        lg.rotate(ang)
+        lg.setColor(m.fill)
+        lg.rectangle("fill", -b.w / 2, -b.h / 2, b.w, b.h, 3, 3)
+        lg.pop()
+    end
+
+    if b.mat ~= "tnt" and b.hp < m.hp * 0.66 then
+        lg.push()
+        lg.translate(cx, cy)
+        lg.rotate(ang)
+        lg.setColor(m.line)
+        lg.setLineWidth(2)
+        local hw, hh = b.w / 2, b.h / 2
+        lg.line(-hw + 3, -hh + 4, 3, -3, hw - 4, hh - 5)
+        if b.hp < m.hp * 0.33 then
+            lg.line(hw - 3, -hh + 5, -3, 3, -hw + 4, hh - 4)
+        end
+        lg.pop()
+    end
+end
+
+local function draw_star(cx, cy, R, filled, scale, alpha)
+    local lg = love.graphics
+    local r = R * scale
+    local pts, flat = {}, {}
+    for i = 0, 9 do
+        local a = -math.pi / 2 + i * math.pi / 5
+        local rad = (i % 2 == 0) and r or r * 0.42
+        pts[#pts + 1] = { cx + math.cos(a) * rad, cy + math.sin(a) * rad }
+        flat[#flat + 1] = pts[#pts][1]
+        flat[#flat + 1] = pts[#pts][2]
+    end
+    for i = 1, 10 do
+        local p1, p2 = pts[i], pts[i % 10 + 1]
+        if filled then
+            if i % 2 == 0 then lg.setColor(1, 0.82, 0.1, alpha) else lg.setColor(1, 0.93, 0.45, alpha) end
+        else
+            lg.setColor(0.08, 0.08, 0.1, 1)
+        end
+        lg.polygon("fill", cx, cy, p1[1], p1[2], p2[1], p2[2])
+    end
+    lg.setLineWidth(3)
+    if filled then lg.setColor(0.95, 0.55, 0.05, alpha) else lg.setColor(0.3, 0.3, 0.34, 1) end
+    lg.polygon("line", flat)
+end
+
+local function draw_results()
+    local lg = love.graphics
+    local won = B.state == "won"
+    local cx = VW / 2
+
+    lg.setColor(0, 0, 0, 0.92)
+    lg.rectangle("fill", cx - 260, 0, 520, VH)
+    lg.setColor(1, 1, 1, 1)
+    lg.setFont(B.big_font)
+    lg.printf(won and "LEVEL CLEARED!" or "LEVEL FAILED", cx - 260, 90, 520, "center")
+
+    local slots = { { -150, 285, 55 }, { 0, 250, 75 }, { 150, 285, 55 } }
+    for i, s in ipairs(slots) do
+        local sx, sy, R = cx + s[1], s[2], s[3]
+        local t = B.result_timer - (STAR_DELAY + (i - 1) * STAR_GAP)
+        if won and i <= B.stars and t >= 0 then
+            local k = math.min(1, t / 0.25)
+            draw_star(sx, sy, R, true, 1 + 0.6 * (1 - k) ^ 2, k)
+        else
+            draw_star(sx, sy, R, false, 1, 1)
+        end
+    end
+
+    lg.setFont(B.font)
+    if won then
+        local shown = math.floor(B.score * math.min(1, B.result_timer / 1.5) + 0.5)
+        lg.setColor(1, 0.9, 0.5, 1)
+        lg.printf(tostring(shown), cx - 260, 410, 520, "center")
+        lg.setColor(1, 1, 1, 0.7)
+        lg.printf("Bird bonus: " .. B.bird_bonus, cx - 260, 455, 520, "center")
+    else
+        lg.setColor(1, 1, 1, 0.8)
+        lg.printf("Out of birds!", cx - 260, 410, 520, "center")
+    end
+end
+
+local ABILITY_HINTS = {
+    yellow = "CLICK TO BOOST",
+    black = "CLICK TO DETONATE",
+    blue = "CLICK TO SPLIT",
+    white = "CLICK TO DROP EGG",
+}
+
+local function draw_game()
+    local lg = love.graphics
+    lg.setFont(B.font)
+
+    local bg = B.images.bg
+    if bg then
+        lg.setColor(1, 1, 1, 1)
+        lg.draw(bg, 0, 0, 0, VW / bg:getWidth(), VH / bg:getHeight())
+    else
+        lg.setColor(0.5, 0.8, 0.98, 1)
+        lg.rectangle("fill", 0, 0, VW, VH)
+        lg.setColor(0.35, 0.72, 0.2, 1)
+        lg.rectangle("fill", 0, GROUND, VW, VH - GROUND)
+    end
+
+    for _, b in ipairs(B.blocks) do draw_block(b) end
+    for _, p in ipairs(B.pigs) do draw_pig(p) end
+    for _, c in ipairs(B.clouds) do draw_cloud(c) end
+
+    -- Slingshot
+    local next_kind = B.queue[1]
+    local hk = hop_k()
+    local live_state = B.state ~= "won" and B.state ~= "lost"
+    local loaded = next_kind and live_state and hk >= 1
+    local px, py = SLING.x, SLING.y
+    if B.dragging then px, py = SLING.x + B.pull_x, SLING.y + B.pull_y end
+    lg.setLineWidth(6)
+    lg.setColor(0.3, 0.08, 0.03, 1)
+    if loaded then lg.line(SLING.x + 24, SLING.y - 12, px, py) end
+    local sling = B.images.sling
+    lg.setColor(1, 1, 1, 1)
+    if sling then
+        lg.draw(sling, SLING.x - 50, SLING.y - 30, 0, 100 / sling:getWidth(), (GROUND - SLING.y + 30) / sling:getHeight())
+    else
+        lg.setLineWidth(16)
+        lg.setColor(0.5, 0.28, 0.08, 1)
+        lg.line(SLING.x, GROUND, SLING.x, SLING.y + 35)
+        lg.line(SLING.x, SLING.y + 40, SLING.x - 28, SLING.y - 15)
+        lg.line(SLING.x, SLING.y + 40, SLING.x + 28, SLING.y - 15)
+    end
+    if loaded then
+        draw_bird(next_kind, px, py)
+        lg.setLineWidth(6)
+        lg.setColor(0.3, 0.08, 0.03, 1)
+        lg.line(SLING.x - 24, SLING.y - 12, px, py)
+    end
+
+    -- Next bird hop
+    if next_kind and live_state and hk < 1 then
+        local sx, sy = SLING.x - 45, GROUND - 14
+        local hx = sx + (SLING.x - sx) * hk
+        local hy = sy + (SLING.y - sy) * hk - math.sin(math.pi * hk) * HOP_HEIGHT
+        draw_bird(next_kind, hx, hy, 0.7 + 0.3 * hk)
+    end
+
+    -- Aim preview
+    if B.dragging then
+        local vx, vy = -B.pull_x * POWER, -B.pull_y * POWER
+        for i = 1, AIM_DOTS do
+            local t = i * 0.045
+            lg.setColor(1, 1, 1, 1 - i / (AIM_DOTS + 2))
+            lg.circle("fill", px + vx * t, py + vy * t + 0.5 * GRAV * t * t, 5 - i * 0.2)
+        end
+    end
+
+    -- Waiting birds
+    local shift = -30 * (1 - math.min(1, B.hop_t / 0.4))
+    for i = 2, #B.queue do
+        draw_bird(B.queue[i], SLING.x - 45 - (i - 2) * 30 + shift, GROUND - 14, 0.7)
+    end
+    for _, fb in ipairs(B.flying) do
+        local bx, by = fb.body:getPosition()
+        draw_bird(fb.kind, bx, by, fb.r / BIRDS[fb.kind].r, fb.body:getAngle())
+    end
+    for _, e in ipairs(B.eggs) do draw_egg(e) end
+
+    for _, q in ipairs(B.particles) do
+        lg.setColor(q.colour[1], q.colour[2], q.colour[3], math.min(1, q.life * 3))
+        lg.rectangle("fill", q.x, q.y, q.size, q.size)
+    end
+
+    -- HUD
+    local live = 0
+    local ability_bird
+    for _, fb in ipairs(B.flying) do
+        if not fb.clone then live = 1 end
+        if not ability_bird and not fb.used and fb.kind ~= "red" then ability_bird = fb end
+    end
+    lg.setColor(0.05, 0.1, 0.2, 1)
+    lg.print("PIGS: " .. #B.pigs, 20, 15)
+    lg.print("BIRDS: " .. (#B.queue + live), 20, 48)
+    lg.print("SCORE: " .. B.score, 20, 81)
+    if ability_bird then
+        lg.printf(ABILITY_HINTS[ability_bird.kind], 0, 15, VW, "center")
+    end
+    if G.GAME and G.GAME.Practice then
+        lg.printf("PRACTICE  -  R: new level   ESC: quit", 0, VH - 42, VW - 20, "right")
+    end
+
+    if B.state == "briefing" then
+        lg.setColor(0, 0, 0, 0.8)
+        lg.rectangle("fill", 0, 0, VW, VH)
+        lg.setColor(1, 1, 1, 1)
+        lg.setFont(B.big_font)
+        lg.printf("ANGRY BIRDS", 0, 80, VW, "center")
+        lg.setFont(B.font)
+        lg.printf("Drag back and release to launch. Kill every pig before you run out of birds!\n"
+            .. "Save birds and wreck stuff to earn up to 3 stars.\n"
+            .. "Red: just a bird\nYellow: click mid-flight to boost\nBlack: click mid-flight to explode\n"
+            .. "Blue: click mid-flight to split into three\nWhite: click mid-flight to drop an egg and fly away\n\n"
+            .. "CLICK ANYWHERE TO START", 100, 150, VW - 200, "center")
+    elseif B.state == "won" or B.state == "lost" then
+        lg.setColor(0, 0, 0, 0.6)
+        lg.rectangle("fill", 0, 0, VW, VH)
+        draw_results()
+    end
+
+    -- Cursor
+    local mx, my = mouse_pos()
+    lg.setLineWidth(2)
+    lg.setColor(0, 0, 0, 1)
+    lg.circle("line", mx, my, 11)
+    lg.setColor(1, 1, 1, 1)
+    lg.circle("line", mx, my, 9)
+    lg.circle("fill", mx, my, 2)
+end
+
+local old_draw = love.draw or function() end
+function love.draw()
+    old_draw()
+    if not B.active or (G.SETTINGS and G.SETTINGS.paused) then return end
+    local rw, rh = love.graphics.getDimensions()
+    love.graphics.push("all")
+    love.graphics.scale(rw / VW, rh / VH)
+    draw_game()
+    love.graphics.pop()
+end
+
+-- =========================
+-- Input Handling
+-- =========================
+local old_mousepressed = love.mousepressed or function() end
+function love.mousepressed(rx, ry, button, istouch, presses)
+    if not B.active or (G.SETTINGS and G.SETTINGS.paused) then
+        return old_mousepressed(rx, ry, button, istouch, presses)
+    end
+    if button ~= 1 then return end
+
+    if B.state == "briefing" then
+        B.state = "playing"
+    elseif B.state == "playing" then
+        if #B.flying > 0 then
+            use_ability()
+        elseif #B.queue > 0 and hop_k() >= 1 then
+            local rw, rh = love.graphics.getDimensions()
+            local x, y = rx * (VW / rw), ry * (VH / rh)
+            if (x - SLING.x) ^ 2 + (y - SLING.y) ^ 2 <= 90 * 90 then
+                B.dragging = true
+                B.pull_x, B.pull_y = 0, 0
+            end
+        end
+    end
+end
+
+local old_mousereleased = love.mousereleased or function() end
+function love.mousereleased(x, y, button, istouch, presses)
+    if B.active and not (G.SETTINGS and G.SETTINGS.paused) then return end
+    return old_mousereleased(x, y, button, istouch, presses)
+end
+
+local old_keypressed = love.keypressed or function() end
+function love.keypressed(key, scancode, isrepeat)
+    if B.active and G.GAME and G.GAME.Practice and not (G.SETTINGS and G.SETTINGS.paused) then
+        if key == "escape" then close_game() return end
+        if key == "r" then G.FUNCS.start_birds_game() return end
+    end
+    if B.active and key == "r" then return end
+    return old_keypressed(key, scancode, isrepeat)
+end
+
+-- =========================
+-- Game Hook Integration
+-- =========================
+local start_run_ref = Game.start_run
+function Game:start_run(args)
+    close_game()
+    start_run_ref(self, args)
+    if G.GAME.blind and G.GAME.blind.name == 'Angry Birds' and not G.GAME.blind.disabled and G.STATE ~= 8 then
+        G.FUNCS.start_birds_game()
+    end
+end
+
+local end_round_ref = end_round
+function end_round()
+    end_round_ref()
+    close_game()
+end
+
+local game_update_ref = Game.update
+function Game:update(dt)
+    game_update_ref(self, dt)
+    if not B.active then return end
+    if G.STAGE ~= G.STAGES.RUN
+        or G.STATE == G.STATES.GAME_OVER
+        or G.STATE == 8
+        or (G.STATE == G.STATES.BLIND_SELECT and not G.GAME.Practice) then
+        close_game()
+    end
+end
+
+Fortlatro_Practice.boss_actions['bl_fn_AngryBirds'] = function() G.FUNCS.start_birds_game() end
+
+G.FUNCS.play_minigame_angry_birds = function(e)
+    if is_minigame_boss_active() then
+        play_sound('cancel', 1, 0.4)
+        return
+    end
+    if G.GAME then G.GAME.Practice = true end
+    G.FUNCS.exit_overlay_menu()
+    G.FUNCS.start_birds_game()
+end
+
+table.insert(Fortlatro.minigames, {
+    key = "angry_birds",
+    name = "Angry Birds",
+    desc = {
+        "Launch birds,",
+        "kill the pigs",
+    },
+    pos = { x = 3, y = 1 },
+    colour = G.C.RED,
+    action = function() G.FUNCS.start_birds_game() end
+})
+
 end

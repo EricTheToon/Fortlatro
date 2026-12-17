@@ -211,54 +211,17 @@ function Fortlatro.start_microphone()
 end
 
 ----------------------------------------------------------------------------------------------------------------
-------------ALLOW SELECTION OF MULTIPLE JOKERS AND CONSUMABLES SINCE CRYPTID FUCKED THEIRS----------------------
+------------ALLOW SELECTION OF MULTIPLE JOKERS AND CONSUMABLES----------------------
+do
 local start_run_ref = Game.start_run
 function Game:start_run(args)
     start_run_ref(self, args)
 	G.jokers.config.highlighted_limit = 9999
 	G.consumeables.config.highlighted_limit = 9999
 end
+end
 ----------------------------------------------------------------------------------------------------------------
 ------------ALLOW SELECTION OF MULTIPLE JOKERS AND CONSUMABLES SINCE CRYPTID FUCKED THEIRS----------------------
-
-----------------------------------------------------------------------------------------------------------------
-------------FUCK WITH SMODS IN PARTICULAR CAUSE I DONT LIKE THEM----------------------
-
-local function replaceSmodsCatWithFortlatro()
-    local modsDir = "mods"
-    local fortlatroCatPath = modsDir .. "/fortlatro/assets/cat.png"
-
-    if not love.filesystem.getInfo(fortlatroCatPath) then
-        return
-    end
-
-    local catData = love.filesystem.read(fortlatroCatPath)
-    if not catData then
-        return
-    end
-
-    local items = love.filesystem.getDirectoryItems(modsDir)
-
-    for _, folder in ipairs(items) do
-		--surely despite the stupid shit smods does for names this will work right?
-        if folder:match("^smods") then
-            local targetCatPath = modsDir .. "/" .. folder .. "/assets/cat.png"
-            love.filesystem.write(targetCatPath, catData)
-        end
-		
-		--bmm compat 
-		if folder:match("^Steamodded") then
-            local targetCatPath = modsDir .. "/" .. folder .. "/assets/cat.png"
-            love.filesystem.write(targetCatPath, catData)
-        end
-    end
-end
-
--- runs immediately when this file is loaded
-replaceSmodsCatWithFortlatro()
-
-----------------------------------------------------------------------------------------------------------------
-------------FUCK WITH SMODS IN PARTICULAR CAUSE I DONT LIKE THEM----------------------
 
 ----------------------------------------------------------------------------------------------------------------
 ------------MAKE STUPID SKINS----------------------
@@ -322,6 +285,7 @@ if ((SMODS.Mods["Multiplayer"] or {}).can_load) then
 -- FIX MULTIPLAYER
 
 
+do
 local upd = Game.update
 
 function Game:update(dt)
@@ -396,8 +360,10 @@ function Game:update(dt)
 	end
 	
 end
+end
 
 -- Hook into end of round
+do
 local end_round_original = end_round
 function end_round()
     -- Call the original end_round
@@ -405,11 +371,11 @@ function end_round()
 	G.GAME.Wait67 = 0
 	G.GAME.Trigger67 = 0
 end
+end
 
 
 
 end
-
 
 ------------TITLE SETUP (ADD MORE FUNNY TITLES HERE AT SOME POINT)----------------------
 SMODS.Sound({
@@ -418,13 +384,27 @@ SMODS.Sound({
 	pitch = 1,
 	speed = 1,
     select_music_track = function(self)
+		local now = os.date("*t")
         -- If it's title play music
-        if G.STAGE == G.STAGES.MAIN_MENU and not G.konamiActive then
+        if G.STAGE == G.STAGES.MAIN_MENU and not G.konamiActive and now.month ~= 12 then
             return 1e10
         end
     end
 })
-	
+
+SMODS.Sound({
+    key = 'music_title_frostnite',
+    path = 'music_title_frostnite.ogg',
+	pitch = 1,
+	speed = 1,
+    select_music_track = function(self)
+		local now = os.date("*t")
+        -- If it's title play music
+        if G.STAGE == G.STAGES.MAIN_MENU and not G.konamiActive and now.month == 12 then
+            return 1e10
+        end
+    end
+})	
 	
 --these are funny right? i'd prefer if they weren't killed but you can ig...
 if config.splashes then
@@ -508,7 +488,7 @@ if config.splashes then
 		"Reduced bullet falloff!",
 		"Crank those 90s!",
 		"Bugs? that's just lag!",
-		"Eric is cute!", --this is false bro literally gets zero bitches.
+		"Eric is cute!", --mhm
 		"Random Number... Generated!",
 		"Food on plate? Fork and Knife!",
 		"No Chicken Dinners.",
@@ -673,7 +653,7 @@ if config.splashes then
 		"Oh yeah... Flowery told me!",
 		"Human I remember your Geno...",
 		"Kovaaks could never.",
-		"We successfully predicted Fortnite things 10 times!",
+		"We successfully predicted Fortnite things 12 times!",
 		"Leakers should really look at this mod more",
 		"Your Leaker's my Best Friend!",
 		"SMØR, WE WANT MORE SONGS!",
@@ -726,7 +706,7 @@ if config.splashes then
 		"Assemble!",
 		"We are Venom!",
 		"We are Venmo!",
-		"I did not care, for Galctic Battle",
+		"I did not care, for Galactic Battle",
 		"Damn, that fruit is kind of a Loser, huh?",
 		"Sentient Marshmallows can sing",
 		"God? i thought the creator was Tyler!",
@@ -768,6 +748,7 @@ if config.splashes then
 		"Try Fortlatro on your device today!",
 		"Did you know the average Fortnite player is Silver 2 in ranked?",
 		"Did you know the Battle Bus travels at 215 kilometers per hour?",
+		"Did you know Retail Row and Prison were the earliest complete Points of Interest added to the island?",
 		"I HAD IT OG!!!!",
 		"Don’t buy the Renegade skin if you respect OG Fortnite players. It’s more than a skin; it’s a symbol of their early commitment and grind. Let them keep their exclusivity. Show your respect by appreciating its rarity, not owning it. Some things are better left untouched.",
 		"Make sure to use your Amazon Prime subscription for a free skin on Fortnite!",
@@ -791,7 +772,35 @@ if config.splashes then
 		"Double pump still works in Fortlatro!",
 		"Can anyone help me open this Cosmic Chest?",
 		"FORTLATRO FOREVER AND FOREVER A HUNDRED YEARS",
-
+		"[PH] DESIGNER TITLE",
+		"[PH] TITLE",
+		"[PH] TITLE CUT",
+		"[PH] ANIMATRONIC POSSESSION",
+		"The new home of Rocket Racing!",
+		"Rocket Racing is here to stay!",
+		"Can we address the Klombo in the locker please?",
+		"Only OGs remember tacky wackyies",
+		"Fishy on me!",
+		"Hungry home invaders beware!",
+		"Don't forget about me.",
+		"Everything is fine.",
+		"We are hanging out together!",
+		"Someone take our picture!",
+		"This is what friendship looks like!",
+		"I am a bear.",
+		"You are not a bear.",
+		"I was a bear...",
+		"Looking cool, Joker!",
+		"It's almost scary how good I am!",
+		"IF YOU'RE SEEING THIS, PING ENGINEERING.",
+		"THE PIRATE SHOP TOKEN IS REAL!!!",
+		"If I had a nickel for every time Eric found the pirate token, I would have 2 nickels, which isn't a lot but it's weird it happened twice",
+		"Complete festive challenges for additional XP!",
+		"Right-Click me, Twin!",
+		"OH MY GOD, DECEMBER!", --effect
+		"Man those birds sure look angry...",
+		"Bad Piggies? What'd they do?",
+		
 
     }
 
@@ -838,6 +847,15 @@ if config.splashes then
         end
     end
 
+    -- one shared font so draw() and the right click hitbox measure the same thing
+    local splash_font
+    local function get_splash_font()
+        if not splash_font then
+            splash_font = G.FONT and G.FONT.TITLE or love.graphics.newFont(38)
+        end
+        return splash_font
+    end
+
     function Fortlatro.initialize_splashtext()
         local splash_text = splashes[math.random(#splashes)]
         love.window.setTitle("Fortlatro: " .. splash_text)
@@ -861,8 +879,7 @@ if config.splashes then
                 lg.push("all")
                 lg.scale(sx, sy)
 
-                local default_font = G.FONT and G.FONT.TITLE or lg.newFont(38)
-                lg.setFont(default_font)
+                lg.setFont(get_splash_font())
 
                 local bounce = math.abs(math.sin(t * 1.5))
                 local scale_mod = 1 + (0.067 * bounce)
@@ -896,7 +913,57 @@ if config.splashes then
         }
     end
 
-    
+    -- Right click the splash text to reroll it
+    local function splash_hovered(mx, my)
+        local splash = G.fort_splash
+        local lg = love.graphics
+        local realW, realH = lg.getDimensions()
+
+        -- screen -> virtual 1280x720
+        local dx = mx * splash.virtualW / realW - (splash.virtualW - 350)
+        local dy = my * splash.virtualH / realH - 140
+
+        -- undo the rotation and bounce used in draw()
+        local rotation = -0.35
+        local scale_mod = 1 + 0.067 * math.abs(math.sin(love.timer.getTime() * 1.5))
+        local c, s = math.cos(-rotation), math.sin(-rotation)
+        local lx = (dx * c - dy * s) / scale_mod
+        local ly = (dx * s + dy * c) / scale_mod
+
+        -- size of the wrapped text
+        local font = get_splash_font()
+        local width, lines = font:getWrap(splash.text, 300)
+        local height = #lines * font:getHeight() * font:getLineHeight()
+
+        local pad = 8
+        return math.abs(lx) <= width / 2 + pad and ly >= -pad and ly <= height + pad
+    end
+
+    local function reroll_splash()
+        local text = G.fort_splash.text
+        while text == G.fort_splash.text do
+            text = splashes[math.random(#splashes)]
+        end
+        G.fort_splash.text = text
+        -- drop any title saved by j_punch_miss so it can't overwrite the new one
+        original_title = nil
+        love.window.setTitle("Fortlatro: " .. text)
+    end
+
+    local mousepressed_ref = love.mousepressed
+    function love.mousepressed(x, y, button, touch)
+        if button == 2 and not touch
+            and G.fort_splash
+            and G.STATE == G.STATES.MENU
+            and not G.OVERLAY_MENU
+            and splash_hovered(x, y) then
+            reroll_splash()
+            return
+        end
+        if mousepressed_ref then
+            return mousepressed_ref(x, y, button, touch)
+        end
+    end
 
     local start_run_ref = Game.start_run
     function Game:start_run(args)
@@ -940,6 +1007,12 @@ if config.splashes then
 		if title == "Fortlatro: Pro Seed" then
             if config.sfx ~= false then
                 play_sound("fn_flowery") 
+            end
+        end
+		-- Dess
+		if title == "Fortlatro: OH MY GOD, DECEMBER!" then
+            if config.sfx ~= false then
+                play_sound("fn_findher") 
             end
         end
 		
@@ -1021,21 +1094,64 @@ SMODS.ScreenShader {
     end
 }
 
-SMODS.ScreenShader {
-    key = "stretch",
-    path = "stretch.fs",
-    send_vars = function()
-        return {
-            time = G.TIMERS.REAL,
-        }
-    end,
-    should_apply = function()
-        return false
-    end
+
+local snow_shader = SMODS.Shader {
+    key = "snow",
+    path = "snow.fs",
 }
 
+local snow_pixel
+
+local function draw_snow()
+    local is_main_menu = G.STAGE == G.STAGES.MAIN_MENU
+    local is_ice_storm = G.GAME and G.GAME.blind
+        and G.GAME.blind.config
+        and G.GAME.blind.config.blind.key == "bl_fn_Ice"
+
+    if G.konamiActive then return end
+    if not (is_ice_storm or (is_main_menu and os.date("*t").month == 12)) then return end
+
+    local shader = G.SHADERS[snow_shader.key]
+    if not shader then return end
+
+    if not snow_pixel then
+        local data = love.image.newImageData(1, 1)
+        data:setPixel(0, 0, 1, 1, 1, 1)
+        snow_pixel = love.graphics.newImage(data)
+    end
+
+    local lg = love.graphics
+    local w, h = lg.getDimensions()
+
+    lg.push("all")
+    lg.origin()
+    shader:send("time", G.TIMERS.REAL)
+    lg.setShader(shader)
+    lg.setColor(1, 1, 1, 1)
+    lg.draw(snow_pixel, 0, 0, 0, w, h)
+    lg.pop()
+end
+
+local game_draw_ref = Game.draw
+function Game:draw(...)
+    local back = G.SPLASH_BACK
+
+    if back and not back._fortlatro_snow_hooked then
+        local draw_ref = back.draw
+
+        function back:draw(...)
+            draw_ref(self, ...)
+            draw_snow()
+        end
+
+        back._fortlatro_snow_hooked = true
+    end
+
+    return game_draw_ref(self, ...)
+end
 
 
+do
 local start_run_ref = Game.start_run
 function Game:start_run(args)
     start_run_ref(self, args)
@@ -1126,9 +1242,11 @@ function Game:start_run(args)
         end
     end
 end
+end
 
 
 -- === REMOVE SPEEDRUN TIMER IF PRESENT ===
+do
 local oldfunc = Game.main_menu
 Game.main_menu = function(change_context)
     local ret = oldfunc(change_context)
@@ -1140,6 +1258,7 @@ Game.main_menu = function(change_context)
 
     return ret
 end
+end
 
 
 G.C.FORTPURPLE = HEX("9662B4")
@@ -1149,6 +1268,7 @@ G.C.vort_time = 7
 G.C.vort_speed = 0.4
 
 ------------CHECK FOR UPDATES----------------------
+do
 local oldfunc = Game.main_menu
 Game.main_menu = function(change_context)
     local ret = oldfunc(change_context)
@@ -1312,7 +1432,7 @@ Game.main_menu = function(change_context)
     }
 
     ----------------------------------------------------------------
-    -- NEW UPDATED INSTALLER (Maximus-style)
+    -- NEW UPDATED INSTALLER 
     ----------------------------------------------------------------
 
     -- Helpers
@@ -1384,6 +1504,7 @@ Game.main_menu = function(change_context)
     end
 
     return ret
+end
 end
 
 
@@ -1483,30 +1604,34 @@ end
 
 loadchunk()
 
-local upd = Game.update
-function Game:update(dt)
-    upd(self, dt)
-    
-    if G.GAME.ForcedFail then
-		if G.STATE ~= G.STATES.GAME_OVER and G.STATE ~= 2 and G.STATE ~= 1 then
-			G.GAME.chips = (G.GAME.blind.chips * 0.50)
-			if not G.GAME.ForcedFailTriggered then
-				G.GAME.ForcedFailTriggered = true
-				G.STATE = G.STATES.HAND_PLAYED
-				G.STATE_COMPLETE = true
-			end
-		end
-		
-		if G.STATE == 1 then
-			if not G.GAME.ForcedFailTriggered then
-				G.GAME.ForcedFailTriggered = true
-				G.GAME.chips = (G.GAME.blind.chips * 0.50)
-				G.STATE = G.STATES.HAND_PLAYED
-				G.STATE_COMPLETE = true
-				G.KOVAAK_GAME.active = false
-				end_round()
-			end	
-		end
+do
+    local upd = Game.update
+    function Game:update(dt)
+        upd(self, dt)
+
+        local g = G.GAME
+        if not (g and g.ForcedFail and g.blind and g.blind.chips) then return end
+
+        local cap = g.blind.chips * 0.5
+        if g.chips > cap then
+            g.chips = cap
+        end
+
+        if not g.ForcedFailTriggered
+            and (G.STATE == G.STATES.SELECTING_HAND or G.STATE == G.STATES.DRAW_TO_HAND) then
+
+            g.ForcedFailTriggered = true
+
+            if G.KOVAAK_GAME then
+                G.KOVAAK_GAME.active = false
+            end
+
+            g.chips = cap
+            g.current_round.hands_left = 0
+
+            -- End the round through Balatro's normal round-ending logic
+            end_round()
+        end
     end
 end
 
@@ -1542,6 +1667,9 @@ function love.draw()
     if not b.images.nopack then b.images.nopack = loadBuffImg("nopack.png") end
     if not b.images.gold then b.images.gold = loadBuffImg("gold.png") end
     if not b.images.candycorn then b.images.candycorn = loadBuffImg("candycorn.png") end
+    if not b.images.multiplier then b.images.multiplier = loadBuffImg("multiplier.png") end
+	if not b.images.token then b.images.token = loadBuffImg("token.png") end
+	if not b.images.snowball then b.images.snowball = loadBuffImg("snowball.png") end
 
     local current_x = b.padding
     local start_y = b.padding
@@ -1549,7 +1677,7 @@ function love.draw()
 
     local tooltip_to_draw = nil
 
-    local function process_buff(img, count, hover_text, box_w)
+    local function process_buff(img, count, hover_text, box_w, label)
         local count_val = count or 0
         if type(count_val) ~= "number" or count_val <= 0 then return end
 
@@ -1558,8 +1686,8 @@ function love.draw()
         love.graphics.setColor(1, 1, 1, 1)
         love.graphics.draw(img, current_x, start_y, 0, scale, scale)
 
-        if count_val > 1 then
-            local count_str = "x" .. tostring(count_val)
+        if label or count_val > 1 then
+            local count_str = label or ("x" .. tostring(count_val))
             love.graphics.print(count_str, current_x + b.icon_size - 12, start_y + b.icon_size - 16, 0, 1, 1)
         end
 
@@ -1596,6 +1724,32 @@ function love.draw()
         end
     end
 
+    local xb = G.GAME.ltm_xmult_bonus
+    if type(xb) == "number" and xb > 0 then
+        process_buff(
+            b.images.multiplier,
+            xb,
+            "Multiplier Bonus: All sources of XMult give +X" .. tostring(xb) .. " more XMult",
+            520,
+            "+X" .. tostring(xb)
+        )
+    end
+	
+	process_buff(
+		b.images.token,
+		G.GAME.FreeShops,
+		"Pirate Shop Token: This shop and the next " .. tostring(G.GAME.FreeShops or 0) -1 .. " Shops are FREE",
+		530
+	)
+	
+	process_buff(
+		b.images.snowball,
+		G.GAME.snowball_chips,
+		"Snowball: +" .. tostring(G.GAME.snowball_chips or 0) .. " Chips every hand",
+		280,
+		"+" .. tostring(G.GAME.snowball_chips or 0)
+	)
+
     if tooltip_to_draw then
         local t = tooltip_to_draw
         local box_h = 38
@@ -1617,190 +1771,290 @@ end
 -- MYSTERIOUS RIFT ENCOUNTER SYSTEM
 -- ================================================
 
-SMODS.Atlas({
-    key = "riftevents",
-    path = "riftevents.png",
-    px = 71,
-    py = 95
-})
+SMODS.Atlas({ key = "riftevents", path = "riftevents.png", px = 71, py = 95 })
+
+-- ================================================
+-- INPUT LOCKS (while a rift popup is open)
+-- ================================================
 
 local start_run_ref = Game.start_run
 function Game:start_run(args)
     start_run_ref(self, args)
-	G.FORTLATRO_RIFT_ACTIVE = false
+    G.FORTLATRO_RIFT_ACTIVE = false
 end
 
--- ================================================
--- EXPLICIT HUD & MENU BUTTON LOCKS
--- ================================================
-
-local orig_options = G.FUNCS.options
-G.FUNCS.options = function(e)
-    if G.FORTLATRO_RIFT_ACTIVE then return end
-    if orig_options then orig_options(e) end
+for _, name in ipairs({ "options", "run_info", "deck_info" }) do
+    local ref = G.FUNCS[name]
+    G.FUNCS[name] = function(e)
+        if G.FORTLATRO_RIFT_ACTIVE then return end
+        if ref then return ref(e) end
+    end
 end
 
-local orig_run_info = G.FUNCS.run_info
-G.FUNCS.run_info = function(e)
-    if G.FORTLATRO_RIFT_ACTIVE then return end
-    if orig_run_info then orig_run_info(e) end
-end
-
-local orig_deck_info = G.FUNCS.deck_info
-G.FUNCS.deck_info = function(e)
-    if G.FORTLATRO_RIFT_ACTIVE then return end
-    if orig_deck_info then orig_deck_info(e) end
-end
-
-local orig_can_open_options = G.FUNCS.can_open_options
+local can_open_options_ref = G.FUNCS.can_open_options
 G.FUNCS.can_open_options = function(e)
     if G.FORTLATRO_RIFT_ACTIVE then return false end
-    if orig_can_open_options then return orig_can_open_options(e) end
+    if can_open_options_ref then return can_open_options_ref(e) end
     return true
 end
 
--- Focus locking to allow clicking inside rift popup
-local orig_update_target = Controller.update_target
-function Controller:update_target(e)
-    if G.FORTLATRO_RIFT_ACTIVE then
-        orig_update_target(self, e)
-        if self.hovering.target then
-            local curr = self.hovering.target
-            local valid = false
-            while curr do
-                if curr.config and curr.config.id == 'mysterious_rift_popup' then
-                    valid = true
-                    break
-                end
-                curr = curr.parent
-            end
-            if not valid then
-                self.hovering.target = nil
-                self.hovering.prev_target = nil
-            end
-        end
-        return
-    end
-    return orig_update_target(self, e)
-end
-
-local orig_card_click = Card.click
+local card_click_ref = Card.click
 function Card:click()
     if G.FORTLATRO_RIFT_ACTIVE then return end
-    return orig_card_click(self)
+    return card_click_ref(self)
 end
 
-local orig_keypress = Controller.key_press
+local key_press_ref = Controller.key_press
 function Controller:key_press(key)
-    if G.FORTLATRO_RIFT_ACTIVE and (key == 'escape' or key == 'backspace') then
-        return
+    if G.FORTLATRO_RIFT_ACTIVE and (key == "escape" or key == "backspace") then return end
+    if key_press_ref then return key_press_ref(self, key) end
+end
+
+-- only allow hovering things inside the popup
+local update_target_ref = Controller.update_target
+function Controller:update_target(e)
+    if not G.FORTLATRO_RIFT_ACTIVE then return update_target_ref(self, e) end
+    update_target_ref(self, e)
+    local node = self.hovering.target
+    if not node then return end
+    while node do
+        if node.config and node.config.id == "mysterious_rift_popup" then return end
+        node = node.parent
     end
-    if orig_keypress then return orig_keypress(self, key) end
+    self.hovering.target = nil
+    self.hovering.prev_target = nil
 end
 
 -- ================================================
--- UI NODE HELPERS
+-- UI (one page builder, one button handler)
 -- ================================================
 
-local function create_rift_sprite_node(pos)
-    pos = pos or { x = 0, y = 0 }
-    local atlas_obj = SMODS.Atlases["fn_riftevents"] or G.ASSET_ATLAS["fn_riftevents"]
-    
-    local sprite = Sprite(0, 0, G.CARD_W, G.CARD_H, atlas_obj, pos)
+local function row(node, padding)
+    return { n = G.UIT.R, config = { align = "cm", padding = padding or 0.05 }, nodes = { node } }
+end
+
+local function text(str, scale, colour)
+    return row({ n = G.UIT.T, config = { text = str, scale = scale, colour = colour or G.C.WHITE, shadow = true } }, 0.03)
+end
+
+-- finds the clickable node inside whatever UIBox_button returns
+local function find_clickable(node)
+    if node.config and node.config.button then return node end
+    for _, child in ipairs(node.nodes or {}) do
+        local found = find_clickable(child)
+        if found then return found end
+    end
+end
+
+-- builds a vanilla-style info queue box from { title, lines }
+local function info_queue_box(info)
+    local desc_nodes = {}
+    for _, line in ipairs(info.lines) do
+        desc_nodes[#desc_nodes + 1] = {
+            { n = G.UIT.T, config = { text = line, scale = 0.32, colour = G.C.UI.TEXT_DARK } }
+        }
+    end
     return {
-        n = G.UIT.O,
-        config = { object = sprite, w = G.CARD_W, h = G.CARD_H }
+        n = G.UIT.ROOT,
+        config = { align = "cm", colour = G.C.CLEAR },
+        nodes = { info_tip_from_rows(desc_nodes, info.title) }
     }
 end
 
-local function create_description_nodes(lines, scale)
+-- runs every frame on the live button; sets up the hover popup once
+G.FUNCS.rift_tooltip_init = function(e)
+    if e.config.h_popup or not e.config.rift_tooltip then return end
+    e.config.h_popup = info_queue_box(e.config.rift_tooltip)
+    e.config.h_popup_config = { align = "cr", offset = { x = -0.1, y = 0 }, parent = e }
+end
+
+local function button(b)
+    local node = UIBox_button({
+        label = { b.label },
+        button = "rift_click",
+        ref_table = { click = b.click },
+        colour = b.colour or G.C.PURPLE,
+        minw = b.w or 4.5,
+        minh = 0.6,
+        col = true
+    })
+    if b.info then
+        local clickable = find_clickable(node)
+        if clickable then
+            clickable.config.rift_tooltip = b.info
+            clickable.config.func = "rift_tooltip_init"
+        end
+    end
+    return node
+end
+
+G.FUNCS.rift_click = function(e)
+    e.config.ref_table.click()
+end
+
+local function card_preview(cards)
+    local scale = 0.6
+    local area = CardArea(0, 0, G.CARD_W * scale * #cards + 0.2, G.CARD_H * scale,
+        { card_limit = #cards, type = "title", highlight_limit = 0, draw_layers = { "card" } })
+    for _, card in ipairs(cards) do
+        local copy = copy_card(card, nil, scale, G.playing_card)
+        copy.facing, copy.sprite_facing = "front", "front"
+        if copy.children.seal then
+            copy.children.seal.VT.scale = scale
+            copy.children.seal.scale = scale
+        end
+        area:emplace(copy)
+    end
+    return row({ n = G.UIT.O, config = { object = area, w = area.T.w, h = area.T.h } }, 0.1)
+end
+
+-- page = { title, title_colour, lines, pos, cards, footer, buttons }
+local function show_page(page)
     local nodes = {}
-    for _, line in ipairs(lines) do
-        table.insert(nodes, {
-            n = G.UIT.R,
-            config = { align = "cm", padding = 0.02 },
-            nodes = { { n = G.UIT.T, config = { text = line, scale = scale or 0.35, colour = G.C.WHITE } } }
+    if page.title then table.insert(nodes, text(page.title, 0.55, page.title_colour or G.C.PURPLE)) end
+    for _, line in ipairs(page.lines or {}) do table.insert(nodes, text(line, 0.37)) end
+    if page.pos then
+        local atlas = SMODS.Atlases["fn_riftevents"] or G.ASSET_ATLAS["fn_riftevents"]
+        local sprite = Sprite(0, 0, G.CARD_W, G.CARD_H, atlas, page.pos)
+        table.insert(nodes, row({ n = G.UIT.O, config = { object = sprite, w = G.CARD_W, h = G.CARD_H } }, 0.15))
+    end
+    if page.cards and #page.cards > 0 then table.insert(nodes, card_preview(page.cards)) end
+    if page.footer then table.insert(nodes, text(page.footer, 0.4, G.C.GOLD)) end
+
+    for _, b in ipairs(page.buttons) do
+        table.insert(nodes, { n = G.UIT.R, config = { align = "cm", padding = 0.08 }, nodes = { button(b) } })
+    end
+
+    G.FORTLATRO_RIFT_ACTIVE = true
+    if G.OVERLAY_MENU then G.FUNCS.exit_overlay_menu() end
+    G.FUNCS.overlay_menu({
+        definition = {
+            n = G.UIT.ROOT,
+            config = { id = "mysterious_rift_popup", align = "cm", colour = G.C.BLACK, r = 0.1, padding = 0.3, emboss = 0.05, block_back = true },
+            nodes = { { n = G.UIT.C, config = { align = "cm", padding = 0.1 }, nodes = nodes } }
+        },
+        config = { id = "mysterious_rift_popup", no_esc = true, block_back = true }
+    })
+end
+
+local function close_rift(next_state)
+    G.FORTLATRO_RIFT_ACTIVE = false
+    if G.OVERLAY_MENU then G.FUNCS.exit_overlay_menu() end
+    if next_state then
+        G.STATE = next_state
+        G.STATE_COMPLETE = false
+    end
+end
+
+local function show_result(lines, cards)
+    show_page({
+        lines = lines,
+        cards = cards,
+        buttons = { { label = "Continue", click = function() close_rift(G.STATES.BLIND_SELECT) end } }
+    })
+end
+
+local function show_event(event)
+    local buttons = {}
+    for _, choice in ipairs(event.choices) do
+        local usable = not choice.can_use or choice.can_use()
+        table.insert(buttons, {
+            label = choice.label,
+            colour = usable and choice.colour or (not usable and G.C.UI.BACKGROUND_INACTIVE) or nil,
+            info = choice.info,
+            click = function()
+                if choice.can_use and not choice.can_use() then return play_sound("cancel") end
+                choice.use(event)
+            end
         })
     end
-    return nodes
+    show_page({ title = event.title, lines = event.description, pos = event.atlas_pos, buttons = buttons })
 end
-
--- Helper to render small UI Card previews for modified cards using CardArea scaling
-local function create_card_preview_nodes(cards)
-    if not cards or #cards == 0 then return nil end
-    
-    local scale = 0.6
-    local preview_area = CardArea(
-        0, 0,
-        (G.CARD_W * scale) * #cards + 0.2,
-        G.CARD_H * scale,
-        {
-            card_limit = #cards,
-            type = 'title',
-            highlight_limit = 0,
-            draw_layers = {'card'}
-        }
-    )
-
-    for _, card in ipairs(cards) do
-        local preview_card = copy_card(card, nil, scale, G.playing_card)
-        preview_card.facing = 'front'
-        preview_card.sprite_facing = 'front'
-        
-        -- Force recalculation of child sprite transforms (seal, back, center)
-        if preview_card.children.seal then
-            preview_card.children.seal.VT.scale = scale
-            preview_card.children.seal.scale = scale
-        end
-
-        preview_area:emplace(preview_card)
-    end
-
-    return {
-        n = G.UIT.R,
-        config = { align = "cm", padding = 0.1 },
-        nodes = {
-            {
-                n = G.UIT.O,
-                config = {
-                    object = preview_area,
-                    w = preview_area.T.w,
-                    h = preview_area.T.h
-                }
-            }
-        }
-    }
-end
-
-local function generate_guaranteed_joker(rarity_key, rarity_rate)
-    local card = nil
-    if SMODS and SMODS.create_card then
-        local success, res = pcall(function()
-            return SMODS.create_card({
-                set = 'Joker',
-                rarity = rarity_key,
-                area = G.jokers,
-                key_append = 'wonkee'
-            })
-        end)
-        if success and res then card = res end
-    end
-
-    if not card then
-        card = create_card('Joker', G.jokers, (rarity_key == "Legendary"), rarity_rate, nil, nil, nil, 'wonkee')
-    end
-
-    return card
-end
-
--- Forward Declarations
-local show_rift_overlay
-local close_rift_overlay
-local build_outcome_nodes
-local build_standard_event_nodes
 
 -- ================================================
--- RIFT EVENTS DATABASE
+-- REWARD HELPERS
+-- ================================================
+
+local function has_room(area)
+    return #area.cards < area.config.card_limit
+end
+
+local function give(set, area, rarity)
+    return SMODS.add_card({ set = set, area = area, rarity = rarity, key_append = "rift" })
+end
+
+-- runs apply(card) on random cards from the full deck and returns them
+local function modify_random_cards(amount, seed, apply)
+    local pool, picked = {}, {}
+    for _, card in ipairs(G.playing_cards) do table.insert(pool, card) end
+    for _ = 1, math.min(amount, #pool) do
+        local card, key = pseudorandom_element(pool, pseudoseed(seed))
+        apply(card)
+        table.insert(picked, card)
+        table.remove(pool, key)
+    end
+    return picked
+end
+
+-- checked top to bottom
+local WONKEE_TIERS = {
+    { min = 30, text = "SPECTACULAR PERFORMANCE!", rarity = "Legendary", cash = 20 },
+    { min = 20, text = "GREAT JOB!",               rarity = "Rare",      cash = 15 },
+    { min = 15, text = "GOOD TRY!",                rarity = "Uncommon",  cash = 10 },
+    { min = 10, text = "NOT BAD!",                 rarity = "Common",    cash = 5 },
+    { min = 5,  text = "ROOM FOR IMPROVEMENT!",    consumable = true,    cash = 5 },
+    { min = -math.huge, text = "WELL YOU TRIED...!", cash = 1 }
+}
+
+local function wonkee_reward()
+    local score = G.GAME.WonkeeScore or 0
+    for _, tier in ipairs(WONKEE_TIERS) do
+        if score >= tier.min then
+            local reward
+            if tier.rarity and has_room(G.jokers) then
+                give("Joker", G.jokers, tier.rarity)
+                reward = "Reward: " .. tier.rarity .. " Joker!"
+            elseif tier.consumable and has_room(G.consumeables) then
+                give("Consumeables", G.consumeables)
+                reward = "Reward: Consumable Card!"
+            else
+                ease_dollars(tier.cash)
+                reward = "Reward: +$" .. tier.cash .. "!"
+            end
+            play_sound("coin2")
+            return show_result({ tier.text .. " (Score: " .. score .. ")", reward })
+        end
+    end
+end
+
+local function start_wonkee()
+    close_rift()
+    G.GAME.WonkeeScore = 0
+    G.GAME.wonkee_started = false
+    if G.FUNCS.start_carnival_game then G.FUNCS.start_carnival_game() end
+
+    local start_time
+    G.E_MANAGER:add_event(Event({
+        trigger = "condition",
+        blocking = false,
+        func = function()
+            if not start_time then
+                -- timer starts on the first click
+                if love.mouse.isDown(1) then
+                    start_time = G.TIMERS.REAL
+                    G.GAME.wonkee_started = true
+                end
+                return false
+            end
+            if G.TIMERS.REAL - start_time < 32 then return false end
+            wonkee_reward()
+            return true
+        end
+    }))
+end
+
+-- ================================================
+-- EVENTS (add new encounters here)
 -- ================================================
 
 G.FORTLATRO_RIFT_EVENTS = {
@@ -1808,24 +2062,47 @@ G.FORTLATRO_RIFT_EVENTS = {
         id = "malfunctioning_vending_machine",
         title = "MALFUNCTIONING VENDING MACHINE",
         weight = 5,
-        in_pool = function(self)
-            return G.GAME and G.GAME.dollars >= 5
-        end,
+        in_pool = function() return G.GAME.dollars >= 5 end,
         description = {
             "As you exit the rift, you see a worn vending machine with a",
             "glowing red glitching screen featuring a bright white exclamation mark.",
             "It appears broken, but operational."
         },
         atlas_pos = { x = 1, y = 0 },
-        custom_ui = "vending_machine"
+        choices = {
+            {
+                label = "Buy Item ($5)",
+                colour = G.C.GREEN,
+                can_use = function()
+                    return G.GAME.dollars >= 5 and (has_room(G.jokers) or has_room(G.consumeables))
+                end,
+                use = function(event)
+                    local joker = has_room(G.jokers)
+                    if joker and has_room(G.consumeables) then
+                        joker = pseudorandom("vending_pool") > 0.5
+                    end
+                    ease_dollars(-5)
+                    if joker then
+                        give("Joker", G.jokers, "Common")
+                    else
+                        give("Consumeables", G.consumeables)
+                    end
+                    play_sound("coin2")
+                    -- redraw after the money has updated
+                    G.E_MANAGER:add_event(Event({ func = function() show_event(event) return true end }))
+                end
+            },
+            {
+                label = "No (Leave)",
+                colour = G.C.RED,
+                use = function() show_result({ "You left the malfunctioning vending machine." }) end
+            }
+        }
     },
     {
         id = "bush_ranger_encounter",
         title = "BUSH RANGER",
         weight = 10,
-        in_pool = function(self)
-            return true
-        end,
         description = {
             "As you exit the rift, a friendly tree creature bounces over to you.",
             "\"Newtree newtree! Bushy will help new friend grow bigstrong.\""
@@ -1835,46 +2112,110 @@ G.FORTLATRO_RIFT_EVENTS = {
             {
                 label = "Accept (5 random cards gain Bush Seals)",
                 info = {
-                    title = "BUSH SEAL",
-                    lines = {
-                        "Cards with a Bush Seal grant +30 Chips",
-                        "while held in the Deck area"
-                    }
+                    title = "Bush Seal",
+                    lines = { "Cards with a Bush Seal grant +30 Chips", "while held in the Deck area" }
                 },
-                func = function()
-                    local eligible_cards = {}
-                    for _, card in ipairs(G.playing_cards) do
-                        table.insert(eligible_cards, card)
-                    end
-                    
-                    local count = math.min(5, #eligible_cards)
-                    local modified_cards = {}
-                    
-                    for i = 1, count do
-                        local selected, key = pseudorandom_element(eligible_cards, pseudoseed('bush_ranger_seal'))
-                        if selected then
-                            selected:set_seal('fn_BushSeal', true)
-                            table.insert(modified_cards, selected)
-                            table.remove(eligible_cards, key)
-                        end
-                    end
-                    
-                    play_sound('card1')
-                    return {
-                        message = {
-                            "Bush Ranger applied Bush Seals to " .. count .. " cards!"
-                        },
-                        cards = modified_cards
-                    }
+                use = function()
+                    local picked = modify_random_cards(5, "bush_ranger_seal", function(card)
+                        card:set_seal("fn_BushSeal", true)
+                    end)
+                    play_sound("card1")
+                    show_result({ "Bush Ranger applied Bush Seals to " .. #picked .. " cards!" }, picked)
                 end
             },
             {
                 label = "Refuse (Leave)",
-                func = function()
-                    return {
-                        message = { "You waved goodbye to Bush Ranger and left the rift." }
-                    }
+                use = function() show_result({ "You waved goodbye to Bush Ranger and left the rift." }) end
+            }
+        }
+    },
+    {
+        id = "sgt_winter_encounter",
+        title = "SGT. WINTER",
+        weight = 5,
+        in_pool = function() return os.date("*t").month == 12 end,
+        description = {
+            "As you exit the rift, a burly man with a snowy white beard cracks his knuckles.",
+            "\"Ho ho ho, soldier! Complete festive challenges for additional XP!\""
+        },
+        atlas_pos = { x = 4, y = 0 },
+        choices = {
+            {
+                label = "Accept (5 random cards become XP Cards)",
+                colour = G.C.GREEN,
+                info = {
+                    title = "XP Card",
+                    lines = { "X2 the base Chips and Mult of played", "poker hand when held in hand" }
+                },
+                use = function()
+                    local picked = modify_random_cards(5, "sgt_winter_xp", function(card)
+                        card:set_ability(G.P_CENTERS.m_fn_Xp)
+                    end)
+                    play_sound("fn_xp")
+                    show_result({
+                        "Sgt. Winter turned " .. #picked .. " cards into XP Cards!",
+                        "The challenges honestly weren't even that bad."
+                    }, picked)
                 end
+            },
+            {
+                label = "GET OUT OF MY HEAD GET OUT OF MY HEAD GET OUT OF MY HEAD GET OUT OF MY HEAD GET OUT OF MY HEAD",
+                colour = G.C.RED,
+                use = function() show_result({ "\"Suit yourself, soldier. Happy holidays!\"" }) end
+            }
+        }
+    },
+    {
+        id = "sayara_encounter",
+        title = "SAYARA",
+        weight = 7,
+        description = {
+            "As you exit the rift, a masked woman is pacing around.",
+            "\"I am certain there is some sign of where I buried my key...\""
+        },
+        atlas_pos = { x = 5, y = 0 },
+        choices = {
+            {
+                label = "Help Search",
+                colour = G.C.GREEN,
+                use = function()
+                    play_sound("card1")
+                    show_event({
+                        title = "YOU FOUND THE KEY!",
+                        description = { "Sayara holds out her hand expectantly." },
+                        atlas_pos = { x = 5, y = 0 },
+                        choices = {
+                            {
+                                label = "Give It To Her (+$10)",
+                                colour = G.C.GREEN,
+                                use = function()
+                                    ease_dollars(10)
+                                    play_sound("coin2")
+                                    show_result({ "\"You have my thanks.\"", "Sayara paid you $10!" })
+                                end
+                            },
+                            {
+                                label = "Keep It (Gain Key)",
+                                colour = G.C.RED,
+                                info = {
+                                    title = "Key",
+                                    lines = { "Remove Eternal from 1 selected Joker", }
+                                },
+                                can_use = function() return has_room(G.consumeables) end,
+                                use = function()
+                                    SMODS.add_card({ key = "c_fn_LTMKey", area = G.consumeables })
+                                    play_sound("card1")
+                                    show_result({ "You ran away with the key.", "Sayara will remember that..." })
+                                end
+                            }
+                        }
+                    })
+                end
+            },
+            {
+                label = "Leave",
+                colour = G.C.RED,
+                use = function() show_result({ "You left Sayara to her search." }) end
             }
         }
     },
@@ -1882,484 +2223,55 @@ G.FORTLATRO_RIFT_EVENTS = {
         id = "wonkeeland_encounter",
         title = "WONKEELAND CARNIVAL",
         weight = 7,
-        in_pool = function(self)
-            return true
-        end,
         description = {
             "\"Welcome to the wonkee-est place on the Island! W-O-N-K-E-E!!\"",
             "Step right up! Care to wager for a shot at the grand prize?"
         },
         atlas_pos = { x = 3, y = 0 },
         choices = {
-            {
-                label = "Step Right Up!",
-                colour = G.C.GREEN,
-                func = function()
-                    close_rift_overlay()
-
-                    G.GAME.WonkeeScore = 0
-                    G.GAME.wonkee_started = false
-
-                    if G.FUNCS.start_carnival_game then
-                        G.FUNCS.start_carnival_game()
-                    end
-
-                    -- Wait for user's FIRST MOUSE CLICK
-                    G.E_MANAGER:add_event(Event({
-                        trigger = 'condition',
-                        blocking = false,
-                        func = function()
-                            local mouse_clicked = love.mouse and love.mouse.isDown(1)
-
-                            if mouse_clicked then
-                                local start_time = G.TIMERS.real or love.timer.getTime()
-                                G.GAME.wonkee_started = true
-                                
-                                -- Count 32 real seconds
-                                G.E_MANAGER:add_event(Event({
-                                    trigger = 'condition',
-                                    blocking = false,
-                                    func = function()
-                                        local current_time = G.TIMERS.real or love.timer.getTime()
-                                        local elapsed = current_time - start_time
-                                        
-                                        if elapsed >= 32 then
-                                            local score = G.GAME and G.GAME.WonkeeScore or 0
-                                            
-                                            local created_card = nil
-                                            local perf_text = ""
-                                            local reward_text = ""
-
-                                            if score >= 30 then
-                                                perf_text = "SPECTACULAR PERFORMANCE! (Score: " .. score .. ")"
-                                                if #G.jokers.cards < G.jokers.config.card_limit then
-                                                    created_card = generate_guaranteed_joker("Legendary", 1.0)
-                                                    if created_card then
-                                                        created_card:add_to_deck()
-                                                        G.jokers:emplace(created_card)
-                                                    end
-                                                    reward_text = "Reward: Legendary Joker!"
-                                                else
-                                                    reward_text = "Joker slots full! Awarded +$20!"
-                                                    ease_dollars(20)
-                                                end
-                                            elseif score >= 20 then
-                                                perf_text = "GREAT JOB! (Score: " .. score .. ")"
-                                                if #G.jokers.cards < G.jokers.config.card_limit then
-                                                    created_card = generate_guaranteed_joker("Rare", 0.9)
-                                                    if created_card then
-                                                        created_card:add_to_deck()
-                                                        G.jokers:emplace(created_card)
-                                                    end
-                                                    reward_text = "Reward: Rare Joker!"
-                                                else
-                                                    reward_text = "Joker slots full! Awarded +$15!"
-                                                    ease_dollars(15)
-                                                end
-                                            elseif score >= 15 then
-                                                perf_text = "GOOD TRY! (Score: " .. score .. ")"
-                                                if #G.jokers.cards < G.jokers.config.card_limit then
-                                                    created_card = generate_guaranteed_joker("Uncommon", 0.7)
-                                                    if created_card then
-                                                        created_card:add_to_deck()
-                                                        G.jokers:emplace(created_card)
-                                                    end
-                                                    reward_text = "Reward: Uncommon Joker!"
-                                                else
-                                                    reward_text = "Joker slots full! Awarded +$10!"
-                                                    ease_dollars(10)
-                                                end
-                                            elseif score >= 10 then
-                                                perf_text = "NOT BAD! (Score: " .. score .. ")"
-                                                if #G.jokers.cards < G.jokers.config.card_limit then
-                                                    created_card = generate_guaranteed_joker("Common", 0.0)
-                                                    if created_card then
-                                                        created_card:add_to_deck()
-                                                        G.jokers:emplace(created_card)
-                                                    end
-                                                    reward_text = "Reward: Common Joker!"
-                                                else
-                                                    reward_text = "Joker slots full! Awarded +$5!"
-                                                    ease_dollars(5)
-                                                end
-                                            elseif score >= 5 then
-                                                perf_text = "ROOM FOR IMPROVEMENT! (Score: " .. score .. ")"
-                                                if #G.consumeables.cards < G.consumeables.config.card_limit then
-                                                    if SMODS and SMODS.create_card then
-                                                        created_card = SMODS.create_card({
-                                                            set = 'Consumeables',
-                                                            area = G.consumeables,
-                                                            key_append = 'wonkee'
-                                                        })
-                                                    else
-                                                        created_card = create_card('Consumeables', G.consumeables, nil, nil, nil, nil, nil, 'wonkee')
-                                                    end
-                                                    if created_card then
-                                                        created_card:add_to_deck()
-                                                        G.consumeables:emplace(created_card)
-                                                    end
-                                                    reward_text = "Reward: Consumable Card!"
-                                                else
-                                                    reward_text = "Consumable slots full! Awarded +$5!"
-                                                    ease_dollars(5)
-                                                end
-                                            else
-                                                perf_text = "WELL YOU TRIED...! (Score: " .. score .. ")"
-                                                reward_text = "Reward: +$1 for participating!"
-                                                ease_dollars(1)
-                                            end
-
-                                            play_sound('coin2')
-
-                                            -- Show final performance text overlay
-                                            show_rift_overlay(build_outcome_nodes({
-                                                message = { perf_text, reward_text }
-                                            }))
-
-                                            return true
-                                        end
-                                        return false
-                                    end
-                                }))
-                                return true
-                            end
-                            return false
-                        end
-                    }))
-
-                    return nil
-                end
-            },
+            { label = "Step Right Up!", colour = G.C.GREEN, use = start_wonkee },
             {
                 label = "Pass (Leave)",
                 colour = G.C.RED,
-                func = function()
-                    return {
-                        message = { "\"Aww, no fun! Keep it wonkee anyway!\"" }
-                    }
-                end
+                use = function() show_result({ "\"Aww, no fun! Keep it wonkee anyway!\"" }) end
             }
         }
     }
 }
 
 -- ================================================
--- UI BUILDERS
+-- ENTRY POINT
 -- ================================================
 
-local function build_initial_prompt_nodes()
-    return {
-        { n = G.UIT.R, config = { align = "cm", padding = 0.05 }, nodes = { { n = G.UIT.T, config = { text = "MYSTERIOUS RIFT", scale = 0.6, colour = G.C.PURPLE, shadow = true } } } },
-        { n = G.UIT.R, config = { align = "cm", padding = 0.05 }, nodes = { { n = G.UIT.T, config = { text = "As you were heading to the shop, a mysterious rift opened.", scale = 0.38, colour = G.C.WHITE } } } },
-        { n = G.UIT.R, config = { align = "cm", padding = 0.15 }, nodes = { create_rift_sprite_node({ x = 0, y = 0 }) } },
-        { n = G.UIT.R, config = { align = "cm", padding = 0.1 }, nodes = { { n = G.UIT.T, config = { text = "Would you like to investigate?", scale = 0.4, colour = G.C.GOLD } } } },
-        { n = G.UIT.R, config = { align = "cm", padding = 0.08 }, nodes = { UIBox_button({ label = { "Yes (Skip Shop)" }, button = "rift_investigate_yes", colour = G.C.GREEN, minw = 4.2, minh = 0.7 }) } },
-        { n = G.UIT.R, config = { align = "cm", padding = 0.08 }, nodes = { UIBox_button({ label = { "No (Go to Shop)" }, button = "rift_investigate_no", colour = G.C.RED, minw = 4.2, minh = 0.7 }) } }
-    }
-end
-
-local function build_vending_machine_nodes(event)
-    local can_afford = G.GAME.dollars >= 5
-    local has_space = (#G.jokers.cards < G.jokers.config.card_limit) or (#G.consumeables.cards < G.consumeables.config.card_limit)
-    local button_colour = (can_afford and has_space) and G.C.GREEN or G.C.UI.BACKGROUND_INACTIVE
-
-    local content_nodes = {
-        { n = G.UIT.R, config = { align = "cm", padding = 0.05 }, nodes = { { n = G.UIT.T, config = { text = event.title, scale = 0.55, colour = G.C.PURPLE, shadow = true } } } }
-    }
-
-    for _, node in ipairs(create_description_nodes(event.description, 0.35)) do
-        table.insert(content_nodes, node)
-    end
-
-    table.insert(content_nodes, { n = G.UIT.R, config = { align = "cm", padding = 0.15 }, nodes = { create_rift_sprite_node(event.atlas_pos) } })
-    table.insert(content_nodes, { n = G.UIT.R, config = { align = "cm", padding = 0.08 }, nodes = { UIBox_button({ label = { "Buy Item ($5)" }, button = "vending_machine_buy", colour = button_colour, minw = 4.5, minh = 0.6 }) } })
-    table.insert(content_nodes, { n = G.UIT.R, config = { align = "cm", padding = 0.08 }, nodes = { UIBox_button({ label = { "No (Leave)" }, button = "vending_machine_leave", colour = G.C.RED, minw = 4.5, minh = 0.6 }) } })
-
-    return content_nodes
-end
-
-local function build_info_page_nodes(info_data)
-    local content_nodes = {
-        { n = G.UIT.R, config = { align = "cm", padding = 0.05 }, nodes = { { n = G.UIT.T, config = { text = info_data.title or "INFO", scale = 0.55, colour = G.C.GOLD, shadow = true } } } }
-    }
-
-    for _, line in ipairs(info_data.lines or {}) do
-        table.insert(content_nodes, {
-            n = G.UIT.R,
-            config = { align = "cm", padding = 0.03 },
-            nodes = { { n = G.UIT.T, config = { text = line, scale = 0.38, colour = G.C.WHITE } } }
-        })
-    end
-
-    table.insert(content_nodes, {
-        n = G.UIT.R,
-        config = { align = "cm", padding = 0.2 },
-        nodes = { UIBox_button({ label = { "Back" }, button = "rift_info_back", colour = G.C.BLUE, minw = 3.0, minh = 0.6 }) }
-    })
-
-    return content_nodes
-end
-
-build_standard_event_nodes = function(event)
-    local content_nodes = {
-        { n = G.UIT.R, config = { align = "cm", padding = 0.05 }, nodes = { { n = G.UIT.T, config = { text = event.title, scale = 0.55, colour = G.C.PURPLE, shadow = true } } } }
-    }
-
-    for _, node in ipairs(create_description_nodes(event.description, 0.35)) do
-        table.insert(content_nodes, node)
-    end
-
-    table.insert(content_nodes, { n = G.UIT.R, config = { align = "cm", padding = 0.15 }, nodes = { create_rift_sprite_node(event.atlas_pos) } })
-
-    for i, choice in ipairs(event.choices) do
-        local row_items = {}
-
-        local btn = UIBox_button({
-            label = { choice.label },
-            button = "rift_choice_" .. i,
-            colour = choice.colour or G.C.PURPLE,
-            minw = choice.info and 4.2 or 4.8,
-            minh = 0.6
-        })
-        btn.n = G.UIT.C
-
-        table.insert(row_items, btn)
-
-        if choice.info then
-            local info_btn = UIBox_button({
-                label = { "?" },
-                button = "rift_choice_info_" .. i,
-                colour = G.C.BLUE,
-                minw = 0.6,
-                minh = 0.6
-            })
-            info_btn.n = G.UIT.C
-
-            table.insert(row_items, info_btn)
-        end
-
-        table.insert(content_nodes, {
-            n = G.UIT.R,
-            config = { align = "cm", padding = 0.08 },
-            nodes = row_items
-        })
-    end
-
-    return content_nodes
-end
-
-build_outcome_nodes = function(outcome)
-    local result_lines = outcome.message or outcome
-    if type(result_lines) == "string" then
-        result_lines = { result_lines }
-    end
-
-    local content_nodes = {}
-    for _, line in ipairs(result_lines) do
-        table.insert(content_nodes, {
-            n = G.UIT.R,
-            config = { align = "cm", padding = 0.04 },
-            nodes = { { n = G.UIT.T, config = { text = line, scale = 0.42, colour = G.C.WHITE } } }
-        })
-    end
-
-    if outcome.cards and #outcome.cards > 0 then
-        local card_preview_row = create_card_preview_nodes(outcome.cards)
-        if card_preview_row then
-            table.insert(content_nodes, card_preview_row)
-        end
-    end
-
-    table.insert(content_nodes, {
-        n = G.UIT.R,
-        config = { align = "cm", padding = 0.15 },
-        nodes = { UIBox_button({ label = { "Continue" }, button = "rift_outcome_continue", colour = G.C.PURPLE, minw = 4.2, minh = 0.7 }) }
-    })
-
-    return content_nodes
-end
-
--- ================================================
--- OVERLAY DISPLAY SYSTEM
--- ================================================
-
-show_rift_overlay = function(content_nodes)
-    G.FORTLATRO_RIFT_ACTIVE = true
-
-    if G.OVERLAY_MENU then
-        G.FUNCS.exit_overlay_menu()
-    end
-
-    local rift_popup = {
-        n = G.UIT.ROOT,
-        config = {
-            id = 'mysterious_rift_popup',
-            align = "cm",
-            colour = G.C.BLACK,
-            r = 0.1,
-            padding = 0.3,
-            emboss = 0.05,
-            block_back = true
-        },
-        nodes = {
-            {
-                n = G.UIT.C,
-                config = { align = "cm", padding = 0.1 },
-                nodes = content_nodes
-            }
-        }
-    }
-
-    G.FUNCS.overlay_menu({
-        definition = rift_popup,
-        config = {
-            id = 'mysterious_rift_popup',
-            no_esc = true,
-            block_back = true
-        }
-    })
-end
-
-close_rift_overlay = function()
-    G.FORTLATRO_RIFT_ACTIVE = false
-    if G.OVERLAY_MENU then
-        G.FUNCS.exit_overlay_menu()
-    end
-end
-
--- ================================================
--- BUTTON HANDLERS & SELECTION LOGIC
--- ================================================
-
-G.FUNCS.rift_investigate_no = function(e)
-    close_rift_overlay()
-    G.STATE = G.STATES.SHOP
-    G.STATE_COMPLETE = false
-end
-
-G.FUNCS.rift_investigate_yes = function(e)
-    local eligible_events = {}
-    local total_weight = 0
-
+local function pick_event()
+    local pool, total = {}, 0
     for _, event in ipairs(G.FORTLATRO_RIFT_EVENTS) do
-        local is_in_pool = true
-        if type(event.in_pool) == "function" then
-            is_in_pool = event:in_pool()
-        elseif event.in_pool ~= nil then
-            is_in_pool = event.in_pool
-        end
-
-        if is_in_pool then
-            local weight = event.weight or 1
-            if weight > 0 then
-                table.insert(eligible_events, { event = event, weight = weight })
-                total_weight = total_weight + weight
-            end
+        if not event.in_pool or event.in_pool() then
+            table.insert(pool, event)
+            total = total + (event.weight or 1)
         end
     end
-
-    local selected_event = nil
-    if #eligible_events == 0 then
-        selected_event = G.FORTLATRO_RIFT_EVENTS[1]
-    else
-        local poll = pseudorandom('rift_select') * total_weight
-        local current_weight = 0
-
-        for _, item in ipairs(eligible_events) do
-            current_weight = current_weight + item.weight
-            if poll <= current_weight then
-                selected_event = item.event
-                break
-            end
-        end
-
-        selected_event = selected_event or eligible_events[1].event
+    local poll = pseudorandom("rift_select") * total
+    for _, event in ipairs(pool) do
+        poll = poll - (event.weight or 1)
+        if poll <= 0 then return event end
     end
-
-    G.FORTLATRO_ACTIVE_RIFT_EVENT = selected_event
-    
-    if selected_event.custom_ui == "vending_machine" then
-        show_rift_overlay(build_vending_machine_nodes(selected_event))
-    else
-        show_rift_overlay(build_standard_event_nodes(selected_event))
-    end
-end
-
-G.FUNCS.vending_machine_buy = function(e)
-    if G.GAME.dollars < 5 then play_sound('cancel') return end
-
-    local has_joker_space = #G.jokers.cards < G.jokers.config.card_limit
-    local has_consume_space = #G.consumeables.cards < G.consumeables.config.card_limit
-    if not has_joker_space and not has_consume_space then play_sound('cancel') return end
-
-    local card_type = 'Joker'
-    if has_joker_space and has_consume_space then
-        card_type = (pseudorandom('vending_pool') > 0.5) and 'Joker' or 'Consumeables'
-    elseif has_consume_space then
-        card_type = 'Consumeables'
-    end
-
-    ease_dollars(-5)
-
-    local card
-    if card_type == 'Joker' then
-        card = generate_guaranteed_joker("Common", 0.0)
-        if card then
-            card:add_to_deck()
-            G.jokers:emplace(card)
-        end
-    else
-        card = create_card('Consumeables', G.consumeables, nil, nil, nil, nil, nil, 'vending')
-        if card then
-            card:add_to_deck()
-            G.consumeables:emplace(card)
-        end
-    end
-
-    play_sound('coin2')
-
-    show_rift_overlay(build_vending_machine_nodes(G.FORTLATRO_ACTIVE_RIFT_EVENT))
-end
-
-G.FUNCS.vending_machine_leave = function(e)
-    show_rift_overlay(build_outcome_nodes({ message = {"You left the malfunctioning vending machine."} }))
-end
-
-G.FUNCS.rift_outcome_continue = function(e)
-    close_rift_overlay()
-    G.STATE = G.STATES.BLIND_SELECT
-    G.STATE_COMPLETE = false
-end
-
-G.FUNCS.rift_info_back = function(e)
-    if G.FORTLATRO_ACTIVE_RIFT_EVENT then
-        show_rift_overlay(build_standard_event_nodes(G.FORTLATRO_ACTIVE_RIFT_EVENT))
-    end
-end
-
-for i = 1, 5 do
-    G.FUNCS["rift_choice_" .. i] = function(e)
-        if G.FORTLATRO_ACTIVE_RIFT_EVENT and G.FORTLATRO_ACTIVE_RIFT_EVENT.choices and G.FORTLATRO_ACTIVE_RIFT_EVENT.choices[i] then
-            local outcome = G.FORTLATRO_ACTIVE_RIFT_EVENT.choices[i].func()
-            if outcome then
-                show_rift_overlay(build_outcome_nodes(outcome))
-            end
-        end
-    end
-
-    G.FUNCS["rift_choice_info_" .. i] = function(e)
-        if G.FORTLATRO_ACTIVE_RIFT_EVENT and G.FORTLATRO_ACTIVE_RIFT_EVENT.choices and G.FORTLATRO_ACTIVE_RIFT_EVENT.choices[i] then
-            local info_data = G.FORTLATRO_ACTIVE_RIFT_EVENT.choices[i].info
-            if info_data then
-                show_rift_overlay(build_info_page_nodes(info_data))
-            end
-        end
-    end
+    return pool[#pool]
 end
 
 G.FUNCS.overlay_mysterious_rift = function()
-    show_rift_overlay(build_initial_prompt_nodes())
+    show_page({
+        title = "MYSTERIOUS RIFT",
+        lines = { "As you were heading to the shop, a mysterious rift opened." },
+        pos = { x = 0, y = 0 },
+        footer = "Would you like to investigate?",
+        buttons = {
+            { label = "Yes (Skip Shop)", colour = G.C.GREEN, click = function() show_event(pick_event()) end },
+            { label = "No (Go to Shop)", colour = G.C.RED, click = function() close_rift(G.STATES.SHOP) end }
+        }
+    })
 end
+
 ------------IMPLEMENT ACHIEVEMENTS------------------------
 
 SMODS.Atlas({
@@ -2391,6 +2303,7 @@ local fortnite_path2 = local_appdata .. "\\FortniteGame\\Saved\\AnalyticsLocalDB
 -- Path to the Anti-Cheat 
 local fortnite_path3 = roaming_appdata .. "\\EasyAntiCheat\\prod-fn\\62a9473a2dca46b29ccf17577fcf42d7\\easyanticheat_x64.eac.metadata"
 
+do
 local upd = Game.update
 function Game:update(dt)
     upd(self, dt)
@@ -2422,7 +2335,9 @@ function Game:update(dt)
 		G.GAME.FortniteInstalled = false
 	end
 end
+end
 
+do
 local upd = Game.update
 function Game:update(dt)
     upd(self, dt)
@@ -2451,7 +2366,9 @@ function Game:update(dt)
         check_for_unlock({ type = "ach_crac" })
     end
 end
+end
 
+do
 local upd = Game.update
 function Game:update(dt)
     upd(self, dt)
@@ -2480,6 +2397,7 @@ function Game:update(dt)
         check_for_unlock({ type = "ach_og" })
     end
 end
+end
 
 function Fortlatro.getFortlatroTallies(pool, set)
     local set = set or nil
@@ -2507,6 +2425,7 @@ function Fortlatro.getFortlatroTallies(pool, set)
 end
 
 -- Ensure G.GAME.Shops_Fully_Bought exists at 0 on game start/load
+do
 local igo = Game.init_game_object
 function Game:init_game_object(...)
     local ret = igo(self, ...)
@@ -2514,8 +2433,10 @@ function Game:init_game_object(...)
     ret.Shops_Fully_Bought    = tonumber(ret.Shops_Fully_Bought)     or 0
     return ret
 end
+end
 
 -- Ensure G.GAME.ltms_spent exists at 0 on game start/load
+do
 local igo = Game.init_game_object
 function Game:init_game_object(...)
     local ret = igo(self, ...)
@@ -2523,9 +2444,11 @@ function Game:init_game_object(...)
     ret.ltms_spent    = tonumber(ret.ltms_refund)     or 0
     return ret
 end
+end
 
 
 
+do
 local upd = Game.update
 function Game:update(dt)
     upd(self, dt)
@@ -2556,8 +2479,10 @@ function Game:update(dt)
         check_for_unlock({ type = "ach_taco" })
     end
 end
+end
 
 -- Ensure G.GAME.reboots exists at 0 on game start/load
+do
 local igo = Game.init_game_object
 function Game:init_game_object(...)
     local ret = igo(self, ...)
@@ -2565,7 +2490,9 @@ function Game:init_game_object(...)
     ret.reboots   = tonumber(ret.reboots)     or 0
     return ret
 end
+end
 
+do
 local upd = Game.update
 function Game:update(dt)
     upd(self, dt)
@@ -2578,7 +2505,9 @@ function Game:update(dt)
         check_for_unlock({ type = "ach_augment" })
     end
 end
+end
 
+do
 local upd = Game.update
 function Game:update(dt)
     upd(self, dt)
@@ -2604,7 +2533,9 @@ function Game:update(dt)
         check_for_unlock({ type = "ach_friends" })
     end
 end
+end
 
+do
 local old_update_game_over = Game.update_game_over
 
 function Game:update_game_over(dt)
@@ -2623,6 +2554,7 @@ function Game:update_game_over(dt)
     if total >= blind_chips then
         check_for_unlock({ type = "ach_one" })
     end
+end
 end
 
 
@@ -2893,7 +2825,7 @@ SMODS.Achievement({
                     return false
                 end
             end
-
+			
             return true
         end
         return false
@@ -3138,15 +3070,30 @@ SMODS.Achievement({
 	end,
 })
 
+SMODS.Achievement({
+    key = "ach_pirate",
+    loc_txt = { name = "THE ONE PIECE IS REAL!!!",
+        description = {"Find the Pirate Shop Token"}
+    },
+    bypass_all_unlocked = true,
+    hidden_name = true,
+	pos = { x = 1, y = 30},
+	hidden_pos = { x = 0, y = 30 },
+    atlas = "fnawards",
+    unlock_condition = function(self, args)
+		if args.type == "ach_pirate" then return true end
+	end,
+})
 
 
 
 
 -- =========================================================
--- FORTLATRO: Squad Hand Ascension (Cryptid-style)
+-- FORTLATRO: Squad Hand Ascension 
 -- =========================================================
 
 -- squad acension exist at 50/5 on game start/load
+do
 local igo = Game.init_game_object
 function Game:init_game_object(...)
     local ret = igo(self, ...)
@@ -3156,10 +3103,12 @@ function Game:init_game_object(...)
 	ret.fn_asc_played   = tonumber(ret.fn_asc_played)     or 0
     return ret
 end
+end
 
 -- ===============================
 -- Hook get_poker_hand_info to mark Squad hands
 -- ===============================
+do
 local old_get_hand_info = G.FUNCS.get_poker_hand_info
 function G.FUNCS.get_poker_hand_info(_cards)
     local text, loc_disp_text, poker_hands, scoring_hand, disp_text = old_get_hand_info(_cards)
@@ -3190,7 +3139,12 @@ function G.FUNCS.get_poker_hand_info(_cards)
 
     if enh_key then
         hand.fn_asc_num = #scoring_hand
-        loc_disp_text = (disp_text or loc_disp_text or text) .. " Squad"
+
+        -- Prefer the localized hand name; fall back to the raw name with any
+        -- mod prefix (e.g. "abn_") stripped so only the hand name + "Squad" shows
+        local base_name = loc_disp_text or disp_text or text
+        base_name = (base_name:gsub("^%w+_", ""))
+        loc_disp_text = base_name .. " Squad"
 
         -- Store guaranteed bonus values
         hand.fn_asc_chips = to_big(G.GAME.fn_asc_chips)
@@ -3216,6 +3170,7 @@ function G.FUNCS.get_poker_hand_info(_cards)
 
     return text, loc_disp_text, poker_hands, scoring_hand, disp_text
 end
+end
 
 -- ===============================
 -- Fortlatro: UI function for Squad Hand Ascension
@@ -3229,6 +3184,7 @@ end
 -- ===============================
 -- Evaluate round hook for resetting UI
 -- ===============================
+do
 local evaluate_round_ref = G.FUNCS.evaluate_round
 function G.FUNCS.evaluate_round()
     evaluate_round_ref()
@@ -3240,6 +3196,7 @@ function G.FUNCS.evaluate_round()
         hand.fn_asc_chips = nil
         hand.fn_asc_mult  = nil
     end
+end
 end
 
 -- ===============================
@@ -3376,8 +3333,10 @@ G.cheat_codes = G.cheat_codes or {
         sequence = {"g", "a", "s", "t", "e", "r"},
         buffer = {},
         action = function()
-            SMODS.restart_game()
-        end
+			Fortlatro.slender.start_glitch(3, function()
+				SMODS.restart_game()
+			end)
+		end
     },
     {
         name = "konami",
@@ -3406,6 +3365,22 @@ G.cheat_codes = G.cheat_codes or {
         buffer = {},
         action = function()
             play_sound("fn_flowery")
+        end
+	},
+	{
+        name = "dess",
+        sequence = {"d","e","s","s"},
+        buffer = {},
+        action = function()
+            play_sound("fn_findher")
+        end
+	},
+	{
+        name = "1225",
+        sequence = {"1","2","2","5"},
+        buffer = {},
+        action = function()
+            play_sound("fn_findher")
         end
 	},
 	
@@ -3719,6 +3694,10 @@ SMODS.Sound({
 	key = "flowery",
 	path = "flowery.ogg",
 })
+SMODS.Sound({
+	key = "findher",
+	path = "findher.ogg",
+})
 
 --Neutral Crac
 if config.newcalccompat ~= false then
@@ -3730,7 +3709,7 @@ SMODS.Joker{
             text = {
                 "Bipolar rabbit with a plethora of 'Skills'",
                 "{C:green,E:1,S:1.1}#3# in #2#{} chance to do SOMETHING",
-                "{C:inactive}Currently {C:mult}#1#{}{C:inactive} Mult",
+                "{C:inactive}Currently:{} {C:mult}#1#{}{C:inactive} Mult",
             }
         }
     },
@@ -3988,7 +3967,7 @@ SMODS.Joker{
             text = {
                 "Shot dead in Arena Boxfights by Pomni",
                 "{C:green,E:1,S:1.1}#3# in #2#{} chance to do SOMETHING",
-                "{C:inactive}Currently {C:mult}#1#{}{C:inactive} Mult",
+                "{C:inactive}Currently:{} {C:mult}#1#{}{C:inactive} Mult",
             }
         }
     },
@@ -4092,7 +4071,7 @@ SMODS.Joker{
             text = {
                 "He's feeling nice at the moment",
                 "{C:green,E:1,S:1.1}#3# in #2#{} chance to do SOMETHING",
-                "{C:inactive}Currently {C:mult}#1#{}{C:inactive} Mult",
+                "{C:inactive}Currently:{} {C:mult}#1#{}{C:inactive} Mult",
             }
         }
     },
@@ -4589,141 +4568,155 @@ G.FUNCS.fn_use_joker = function(e)
     G.TAROT_INTERRUPT = int
 end
 
-local G_UIDEF_use_and_sell_buttons_ref = G.UIDEF.use_and_sell_buttons
-function G.UIDEF.use_and_sell_buttons(card)
-    local abc = G_UIDEF_use_and_sell_buttons_ref(card)
-    if (card.area == G.jokers and G.jokers and card.config.center.use) and not card.debuff and card.config.center.set == "Joker" then
-        local config = card.config.center.fn_use_config or {}
-        local text = config.text or localize("b_use")
-        local text_colour = config.text_colour or G.C.UI.TEXT_LIGHT
-        local cost = config.cost
+local fn_use_hook_installed = false
 
-        local sell = {
-            n = G.UIT.C,
-            config = { align = "cr" },
-            nodes = {
-                {
-                    n = G.UIT.C,
-                    config = { ref_table = card, align = "cr", padding = 0.1, r = 0.08, minw = 1.25, hover = true, shadow = true, colour = G.C.UI.BACKGROUND_INACTIVE, one_press = true, button = 'sell_card', func = 'can_sell_card', handy_insta_action = 'sell' },
-                    nodes = {
-                        { n = G.UIT.B, config = { w = 0.1, h = 0.6 } },
-                        {
-                            n = G.UIT.C,
-                            config = { align = "tm" },
-                            nodes = {
-                                {
-                                    n = G.UIT.R,
-                                    config = { align = "cm", maxw = 1.25 },
-                                    nodes = {
-                                        { n = G.UIT.T, config = { text = localize('b_sell'), colour = G.C.UI.TEXT_LIGHT, scale = 0.4, shadow = true } }
-                                    }
-                                },
-                                {
-                                    n = G.UIT.R,
-                                    config = { align = "cm" },
-                                    nodes = {
-                                        { n = G.UIT.T, config = { text = localize('$'), colour = G.C.WHITE, scale = 0.4, shadow = true } },
-                                        { n = G.UIT.T, config = { ref_table = card, ref_value = 'sell_cost_label', colour = G.C.WHITE, scale = 0.55, shadow = true } }
+local function fn_install_use_hook()
+    if fn_use_hook_installed then return end
+    fn_use_hook_installed = true
+
+    local G_UIDEF_use_and_sell_buttons_ref = G.UIDEF.use_and_sell_buttons
+    function G.UIDEF.use_and_sell_buttons(card)
+        local abc = G_UIDEF_use_and_sell_buttons_ref(card)
+        if (card.area == G.jokers and G.jokers and card.config.center.use) and not card.debuff and card.config.center.set == "Joker"
+            and card.config.center.fn_use_config then
+            local config = card.config.center.fn_use_config or {}
+            local text = config.text or localize("b_use")
+            local text_colour = config.text_colour or G.C.UI.TEXT_LIGHT
+            local cost = config.cost
+
+            local sell = {
+                n = G.UIT.C,
+                config = { align = "cr" },
+                nodes = {
+                    {
+                        n = G.UIT.C,
+                        config = { ref_table = card, align = "cr", padding = 0.1, r = 0.08, minw = 1.25, hover = true, shadow = true, colour = G.C.UI.BACKGROUND_INACTIVE, one_press = true, button = 'sell_card', func = 'can_sell_card', handy_insta_action = 'sell' },
+                        nodes = {
+                            { n = G.UIT.B, config = { w = 0.1, h = 0.6 } },
+                            {
+                                n = G.UIT.C,
+                                config = { align = "tm" },
+                                nodes = {
+                                    {
+                                        n = G.UIT.R,
+                                        config = { align = "cm", maxw = 1.25 },
+                                        nodes = {
+                                            { n = G.UIT.T, config = { text = localize('b_sell'), colour = G.C.UI.TEXT_LIGHT, scale = 0.4, shadow = true } }
+                                        }
+                                    },
+                                    {
+                                        n = G.UIT.R,
+                                        config = { align = "cm" },
+                                        nodes = {
+                                            { n = G.UIT.T, config = { text = localize('$'), colour = G.C.WHITE, scale = 0.4, shadow = true } },
+                                            { n = G.UIT.T, config = { ref_table = card, ref_value = 'sell_cost_label', colour = G.C.WHITE, scale = 0.55, shadow = true } }
+                                        }
                                     }
                                 }
                             }
                         }
-                    }
-                },
-            }
-        }
-
-        local use_button_nodes = {}
-
-        table.insert(use_button_nodes, {
-            n = G.UIT.R,
-            config = { align = "cm", maxw = 1.25 },
-            nodes = {
-                {
-                    n = G.UIT.T,
-                    config = {
-                        text = text,
-                        colour = text_colour,
-                        scale = 0.55,
-                        shadow = true
-                    }
+                    },
                 }
             }
-        })
 
-        if cost then
+            local use_button_nodes = {}
+
             table.insert(use_button_nodes, {
                 n = G.UIT.R,
-                config = { align = "cm" },
+                config = { align = "cm", maxw = 1.25 },
                 nodes = {
                     {
                         n = G.UIT.T,
                         config = {
-                            text = localize('$'),
-                            colour = G.C.WHITE,
-                            scale = 0.4,
-                            shadow = true
-                        }
-                    },
-                    {
-                        n = G.UIT.T,
-                        config = {
-                            text = tostring(cost),
-                            colour = config.cost_colour or G.C.WHITE,
+                            text = text,
+                            colour = text_colour,
                             scale = 0.55,
                             shadow = true
                         }
                     }
                 }
             })
-        end
 
-        local transition = {
-            n = G.UIT.C,
-            config = { align = "cr" },
-            nodes = {
-                {
-                    n = G.UIT.C,
-                    config = { ref_table = card, align = "cm", padding = 0.1, r = 0.08, minw = 1.25, minh = 0.8, hover = true, shadow = true, colour = G.C.UI.BACKGROUND_INACTIVE, button = 'fn_use_joker', func = "fn_can_use_joker", handy_insta_action = 'use' },
-                    nodes = {
-                        { n = G.UIT.B, config = { w = 0.1, h = 0.6 } },
-                        {
-                            n = G.UIT.C,
-                            config = { align = "cm" },
-                            nodes = use_button_nodes
-                        },
-                    }
-                },
-            }
-        }
-        return {
-            n = G.UIT.ROOT,
-            config = { padding = 0, colour = G.C.CLEAR },
-            nodes = {
-                {
-                    n = G.UIT.C,
-                    config = { padding = 0.15, align = 'cl' },
+            if cost then
+                table.insert(use_button_nodes, {
+                    n = G.UIT.R,
+                    config = { align = "cm" },
                     nodes = {
                         {
-                            n = G.UIT.R,
-                            config = { align = 'cl' },
-                            nodes = {
-                                sell
+                            n = G.UIT.T,
+                            config = {
+                                text = localize('$'),
+                                colour = G.C.WHITE,
+                                scale = 0.4,
+                                shadow = true
                             }
                         },
                         {
-                            n = G.UIT.R,
-                            config = { align = 'cl' },
-                            nodes = {
-                                transition
+                            n = G.UIT.T,
+                            config = {
+                                text = tostring(cost),
+                                colour = config.cost_colour or G.C.WHITE,
+                                scale = 0.55,
+                                shadow = true
                             }
-                        },
+                        }
                     }
-                },
+                })
+            end
+
+            local transition = {
+                n = G.UIT.C,
+                config = { align = "cr" },
+                nodes = {
+                    {
+                        n = G.UIT.C,
+                        config = { ref_table = card, align = "cm", padding = 0.1, r = 0.08, minw = 1.25, minh = 0.8, hover = true, shadow = true, colour = G.C.UI.BACKGROUND_INACTIVE, button = 'fn_use_joker', func = "fn_can_use_joker", handy_insta_action = 'use' },
+                        nodes = {
+                            { n = G.UIT.B, config = { w = 0.1, h = 0.6 } },
+                            {
+                                n = G.UIT.C,
+                                config = { align = "cm" },
+                                nodes = use_button_nodes
+                            },
+                        }
+                    },
+                }
             }
-        }
+            return {
+                n = G.UIT.ROOT,
+                config = { padding = 0, colour = G.C.CLEAR },
+                nodes = {
+                    {
+                        n = G.UIT.C,
+                        config = { padding = 0.15, align = 'cl' },
+                        nodes = {
+                            {
+                                n = G.UIT.R,
+                                config = { align = 'cl' },
+                                nodes = {
+                                    sell
+                                }
+                            },
+                            {
+                                n = G.UIT.R,
+                                config = { align = 'cl' },
+                                nodes = {
+                                    transition
+                                }
+                            },
+                        }
+                    },
+                }
+            }
+        end
+        return abc
     end
-    return abc
+end
+
+local Game_start_run_ref = Game.start_run
+function Game:start_run(args)
+    fn_install_use_hook()
+    return Game_start_run_ref(self, args)
 end
 
 SMODS.Joker{
@@ -4734,7 +4727,7 @@ SMODS.Joker{
             "{C:attention}Use{} to play {C:attention}KovaaK's{} once per round",
             "{C:attention}Score{} and {C:attention}accuracy{} are converted to {X:mult,C:white}XMult{}",
             "Difficulty: {C:attention}#2#{}",
-            "{C:inactive}Currently {X:mult,C:white}X#1#{}{C:inactive} Mult",
+            "{C:inactive}Currently:{} {X:mult,C:white}X#1#{}{C:inactive} Mult",
         }
     },
     rarity = 3,
@@ -4848,7 +4841,7 @@ SMODS.Joker{
     text = {
 	 "Gain {X:mult,C:white}X#1#{} Mult if played hand",
      "contains a {C:attention}Flush{}",
-     "{C:inactive}Currently {X:mult,C:white}X#2#{C:inactive} Mult",
+     "{C:inactive}Currently:{} {X:mult,C:white}X#2#{C:inactive} Mult",
 	 "Art: {C:attention}MushiJutsu{}",
         }
     },
@@ -4880,8 +4873,7 @@ SMODS.Joker{
         end
         if context.joker_main then
         return {
-          message = localize{type='variable',key='a_xmult',vars={card.ability.extra.Xmult}},
-          Xmult_mod = card.ability.extra.Xmult,
+          Xmult = card.ability.extra.Xmult,
       }
      end
     end,
@@ -5398,12 +5390,13 @@ SMODS.Joker{
 
 ----------------------------------------------
 ------------BATTLE BUS CODE BEGIN----------------------
-local predefined_joker_names = { "Jimbo", "Crac", "Eric", "Emily", "Gavinia", "Kxttyfrickfish", "MushiJutsu", "BoiRowan", "Ninja", "Lazarbeam", "Duality", "Zorlodo", "Krowe", "Epic Games", "MagmaReef", "90cranker", "ColonelChugJug", "Gatordile81", "JonseyForever35", "PositiveFeels", "TimeToGo80", "QueenBeet74", "AimLikeIdaho", "CrazyPea96", "GetItGotItGood", "JustABitEpic", "PrancingPwnee", "TooManyBeets", "MintElephant26", "AngryDuck51", "CrepeSalad", "GhostChicken12", "KittyCat80", "PrinceWombat", "WalkInThePark66", "BliceCake", "AthenaOrApollo", "DoctorLobby92", "Gooddoggo80", "Kregore73", "SergentSummer", "WildCactusBob", "BraunyBanana", "AtTheBeach321", "DoubleDaring", "Goosezilla13", "LetsBePals23", "ShadowArrow58", "Wondertail", "SoggyCookie26", "BagelBoy82", "DoubleDuel75", "Grandma40", "LewtGoblin7", "Shepard52", "Yeetman57", "AboveMule633", "BellyFlop40", "DoubleRainbow96", "HashtagToad57", "McCucumber71", "ShieldHorse63", "Beebitme", "PurpleCrayon85", "Blackjack31", "DrPlanet", "HeliumHog", "Meshuncle", "ShootyMcGee40", "SweetPenguin16", "SpiffyPowder6866", "BlinkImGone44", "DrumGunnar", "HeyThereFriend81", "Mouthful95", "SilverySilver", "PortableOx", "LootTrooper51", "BoatingIsLife", "ElPollo85", "Hoodwinked12", "N0nDa1ry", "SirTricksALot21", "ASweatyDog", "LousyCentaur", "BoldPrediction", "FlavorCaptain", "HotelBlankets", "NotAPalidome", "SteelGoose18", "&darkBeast&", "BrainInvader", "FlimsyGoat", "HowAreMy90s", "Number141", "TAgYOuRIt9", "BobDobaleena", "CactusDad80", "FlossPatrol82", "iHazHighGround", "ParanoidCactus", "ThermalDragon39", "OldWaterBottle28", "JesterJumps23", "LaughingLance89", "BalatroKing", "PranksterPie42", "CourtFool77", "SillySpecter", "MaskMischief91", "HarlequinHoop", "GrinGoblin", "ClownPrince44", "GiggleGoose66", "QuipMaster7", "FoolishFrolic", "ChuckleCharger", "WittyWanderer", "JestInTime", "LaughingLotus", "ComicCapper", "LoomingLaughter", "TricksterTango", "MockingMask", "FollyFellow", "SnarkyShadow", "MirthMaker42", "SardonicSprout", "CaperCrown", "GleefulGambit", "JugglingJack88", "TwirlingTrixie", "ChortlingChimp", "MerryMadcap", "SnickerSprite", "BalatroBard", "WitfulWraith", "PranceJester55", "LaughterLynx", "FoolhardyFox", "TumbleTrix89", "JovialJoker", "GleeGoblin79", "CourtroomClown", "WhimsicalWill", "RiddleRogue", "CaperingCrane", "MockeryMaven", "GiddyGambler", "JestfulJinx", "HarlequinHustler", "PantomimePrince", "BalatroBelle", "TrickyTroubadour", "SmirkSprite42", "Peter Griffin", "FoolishFencer", "JesterJourney", "MirthfulMage", "GiddyGladiator", "WhimsyWarden", "ChuckleChampion", "PranksterPuppeteer", "TwirlingTinker", "JovialJuggler", "BuffoonBard", "LaughingLancer", "SnickerSquire", "WittyWitch", "ClownishChronicler", "FoolishFlair", "TricksterTide", "GrinGryphon", "JesterJive", "TumbleTeller", "MimicMarauder", "ComicalCorsair", "QuipQueen", "PrankPirate", "LudicrousLynx", "GleamingGagster", "LaughterLynx", "FollyFiend", "SillySorcerer", "MockingMarauder", "CheerfulCoyote", "WitWhisperer", "FancifulFool", "TrixieTroll", "LaughingLad", "MerrymakingMonk", "BalatroBanshee", "CaperingCavalier", "PantomimePug", "SnickerSpecter", "Jolly Joker", "WaggishWitch", "FooleryFox", "SardonicSquire", "ChortlingClown", "TrixieTrickster", "DrollDruid", "PunnyPaladin", "GrinningGolem", "BanterBard", "MockingMimic", "WittyWraith", "GleefulGargoyle" }
+local predefined_joker_names = { "Jimbo", "Crac", "Eric", "Emily", "Gavinia", "Kxttyfrickfish", "MushiJutsu", "BoiRowan", "Ninja", "Lazarbeam", "Duality", "Zorlodo", "Krowe", "Epic Games", "MagmaReef", "90cranker", "ColonelChugJug", "Gatordile81", "JonseyForever35", "PositiveFeels", "TimeToGo80", "QueenBeet74", "AimLikeIdaho", "CrazyPea96", "GetItGotItGood", "JustABitEpic", "PrancingPwnee", "TooManyBeets", "MintElephant26", "AngryDuck51", "CrepeSalad", "GhostChicken12", "KittyCat80", "PrinceWombat", "WalkInThePark66", "DefinitelyNotAJoker", "BliceCake", "AthenaOrApollo", "DoctorLobby92", "Gooddoggo80", "Kregore73", "SergentSummer", "WildCactusBob", "BraunyBanana", "AtTheBeach321", "DoubleDaring", "Goosezilla13", "LetsBePals23", "ShadowArrow58", "Wondertail", "SoggyCookie26", "BagelBoy82", "DoubleDuel75", "Grandma40", "LewtGoblin7", "AltF4_Enjoyer", "LagSwitchWizard", "Shepard52", "Yeetman57", "AboveMule633", "BellyFlop40", "DoubleRainbow96", "HashtagToad57", "McCucumber71", "ShieldHorse63", "Beebitme", "PurpleCrayon85", "Blackjack31", "DrPlanet", "HeliumHog", "Meshuncle", "ShootyMcGee40", "SweetPenguin16", "SpiffyPowder6866", "BlinkImGone44", "DrumGunnar", "BushCampDad", "HeyThereFriend81", "Mouthful95", "SilverySilver", "PortableOx", "LootTrooper51", "BoatingIsLife", "ElPollo85", "Hoodwinked12", "N0nDa1ry", "SirTricksALot21", "ASweatyDog", "LousyCentaur", "BoldPrediction", "FlavorCaptain", "HotelBlankets", "NotAPalidome", "SteelGoose18", "&darkBeast&", "BrainInvader", "FlimsyGoat", "HowAreMy90s", "Number141", "TAgYOuRIt9", "BobDobaleena", "CactusDad80", "FlossPatrol82", "iHazHighGround", "ParanoidCactus", "ThermalDragon39", "OldWaterBottle28", "JesterJumps23", "LaughingLance89", "BalatroKing", "PranksterPie42", "CourtFool77", "SillySpecter", "MaskMischief91", "HarlequinHoop", "GrinGoblin", "ClownPrince44", "GiggleGoose66", "QuipMaster7", "FoolishFrolic", "ChuckleCharger", "WittyWanderer", "JestInTime", "LaughingLotus", "ComicCapper", "LoomingLaughter", "TricksterTango", "MockingMask", "FollyFellow", "SnarkyShadow", "MirthMaker42", "SardonicSprout", "CaperCrown", "GleefulGambit", "JugglingJack88", "TwirlingTrixie", "ChortlingChimp", "MerryMadcap", "SnickerSprite", "BalatroBard", "WitfulWraith", "PranceJester55", "LaughterLynx", "FoolhardyFox", "TumbleTrix89", "JovialJoker", "GleeGoblin79", "CourtroomClown", "WhimsicalWill", "RiddleRogue", "CaperingCrane", "MockeryMaven", "GiddyGambler", "JestfulJinx", "HarlequinHustler", "PantomimePrince", "BalatroBelle", "TrickyTroubadour", "SmirkSprite42", "Peter Griffin", "FoolishFencer", "JesterJourney", "MirthfulMage", "GiddyGladiator", "WhimsyWarden", "ChuckleChampion", "PranksterPuppeteer", "TwirlingTinker", "JovialJuggler", "BuffoonBard", "LaughingLancer", "SnickerSquire", "WittyWitch", "ClownishChronicler", "FoolishFlair", "TricksterTide", "GrinGryphon", "JesterJive", "TumbleTeller", "MimicMarauder", "ComicalCorsair", "QuipQueen", "PrankPirate", "LudicrousLynx", "GleamingGagster", "LaughterLynx", "FollyFiend", "SillySorcerer", "MockingMarauder", "CheerfulCoyote", "WitWhisperer", "FancifulFool", "TrixieTroll", "LaughingLad", "MerrymakingMonk", "BalatroBanshee", "CaperingCavalier", "PantomimePug", "SnickerSpecter", "Jolly Joker", "WaggishWitch", "FooleryFox", "SardonicSquire", "ChortlingClown", "TrixieTrickster", "DrollDruid", "PunnyPaladin", "GrinningGolem", "BanterBard", "MockingMimic", "WittyWraith", "GleefulGargoyle", "1eyedInvent0r", "360walkaway", "42Wow47", "2sweaty23", "0mn1v0r378", "PanicButton47", "1Forest120", "8BallWasHere", "4Regionals", "90sRunner", "A Sweaty Dog", "SpectrumKnight13", "aaaaaaaaalbert", "4tnite4ever15", "aaaaaleeex", "ADudeNamedPhil", "90cranker7", "AGenuineHuman", "ActivateFail", "aClassyGamer94", "Agoraphone-8", "AGoodOmen", "Agua_Cat", "Ahat4aMouse", "AggroHamster59", "Aim Like Idaho", "Albacore6", "airplanelegs", "AligatorPear", "TheBe$t", "Allsmyles:D", "AllTheCandy", "Archibard11", "amygdallama", "AmpleBlindspot", "ALLCAPS67", "AlphaPlayer34517", "ArcticAndroid", "AlwaysOnTime38", "Abaddon74", "Angrification", "Anonymutt", "Alternative74", "APeelySmoothie", "Ambrosia0", "AngryRabbit9", "HippoMagician", "AngryRoommate10", "SweetPenguin16", "Arclite28", "CarpMedley", "SaberPhoenix75", "AthenaOrApollo", "AttackOLantern", "AngryDuck51", "Atomizer5", "AyeBall23", "AngelEye30", "Primefall44", "Armstrong78", "Baethal", "BabySeahorse81", "StoneDragon61", "Back2Work61", "DarkTarget12", "Bag0Hammers", "GerbilTrapeze", "BadKahuna94", "BananaPastrami", "Banandana82", "BattleHammer7", "ToxicTropic", "BagelBoy82", "Balefire81", "JonesyWannabe46", "Barktooth81", "Beebitme", "SlothLife16", "BeepGoesBeep", "Represent82", "BearPuns55", "Belltop", "BertIsNice", "BeeHive7", "BetaChampion", "BehindYou60", "BellyFlop40", "BioDragoon", "BeefSupreme35", "BitOJoy", "BillyBrilliant23", "BigBuddy15", "BlinkImGone44", "Blizzardbeard77", "BlipBlap53", "BlindCat47", "Blueberry1002", "BoatRider10", "Boomstick59", "BoatingIsLife", "Bobtimus", "BoldPrediction", "Blackjack31", "BonyHumans", "Bongodrum010", "BobsUrUncle71", "BootifulSnow", "BotheredBud1", "BootThisUp256", "BoxOfGoblins", "BorisTheGreat37", "BrainInvader", "BroSincerely", "BraddleRoyale80", "Bro2Max", "BrandNew47", "BreadSandwich42", "BeRooted", "Brotato3131313", "Brometheus52", "BossBoi20", "BreakerBreaker58", "Bronson66", "BrokenRecord26", "CryptoDancer", "BubbleDragons", "BubblyFalcon", "Nocturne9964", "BrutalNoodle91", "BatTacos", "Brutalis42", "Buffering5", "BumbleB3ar", "Bundledbats", "BurgerGuy1011", "PuppyDance9", "BusinessJoe", "ButchSquire", "BuddyGuy9518", "BushCamper2477", "butfirstCOFFEE67", "ButternutQuash", "BewareTheGOAT", "ButterKid24", "C-Block54", "CactusDad80", "SublimeCactus24", "CafeDave58", "CandyPlumber", "CovertClown95", "CannotDo42", "CaptainKiernan", "CantTouchMe67", "CantHearYou3", "CarneAsideOf", "Skyfire85", "Carcrusher94", "Caspian79", "Cathode57", "Centice49", "BlackCat61", "CherubTree", "Channel2659", "Ch0pp3r66", "CharmedImSure85", "ChestOfFault", "Cannonball86", "Primetime71", "Cheese10128", "iHazHighGround", "ChickenFarmer17", "Lexington90", "ChiliDog87", "ChillMono", "Chorizo1337", "Chronicled5", "Chug_Brigade", "ChArter52", "Chronolink24", "FootballDay", "ColonelChugJug", "CleverPanda91", "Chipper70", "CleverPun92", "Cleopatra30", "CoffeeFueled84", "ConstantThorn", "CounterMantra", "ColonelFox41", "ComingForYou19", "CopperBottom43", "Corrosion86", "CrabInMyShoe", "CowJuice92", "CrepeSalad", "CrazyJet83", "CopyKat58", "CrazyPea96", "CrocodileBard", "CruiseOn", "CrabbyBaby71", "Crestfallen64", "Crypt1c60", "CtrlAltDeleted94", "CyborgMelon", "CrumbBum91", "Curveball20", "d0m3dw3ll3r", "N0nDa1ry", "CyberWolf26", "DanglingKeys", "DarlingSnail", "D3m0nk3y56", "Dawson201", "Damarus83", "DanIsHere50", "DeepStealth", "DefiantGerbil", "DisIsMatt", "DekesNdangles", "2Xtrouble13", "DemonOnWheels", "BraunyBanana", "Dinosaur4Hire", "DJHoneybun", "Dessloch52", "Dimitra66", "DiamondQuartz78", "Disconnect21", "Divisor78", "Caveman59", "DoctorGungHo", "DrQuikMaths", "PopNLock7", "Doilies4Days", "DoctorLobby92", "Strider0728", "DoublePinpoint", "BestDoggo83", "DoubleDaring", "DoubleBlitz52", "DoubleDuel75", "DoublePumpkin78", "DoubleRainbow96", "DrPlanet", "DoUeven84", "Dreamdunker", "DramaAlert5", "Doyourdishes33", "Drekorig97", "DJLightning85", "Drimacus7", "DrPlants40", "Dunkball96", "DeluxeDino18", "DreamDog18", "EarOfCorn1010", "Eggwithnosalt", "EdgeGoose", "HyenaBrigade", "GoldenOctopus0", "LazyLlama7", "KeyboardKing32", "JimmyIsOnFire97", "SadTroll94", "Elftastic", "Erraatic27", "Eubanker555", "ElderFly13", "Exhale34", "EndlessMike52", "F1veFruits", "EvilJonesy12", "Fall3nSlasher", "ElPollo85", "FacelessPanda56", "FauxFeathers", "FallingInStyle86", "FancyFingers87", "FantasyCruz98", "PositiveFeels", "Faraleth90", "Fictionpoint", "FavoriteFlavor45", "FightinFishBoy", "FinlessShark", "FeasibleWeasel80", "TimeSplat", "FishingEvryDay", "FireCheeks56", "FireDynasty68", "5HoleSniper", "FlamingoGuru", "FishWithLungs27", "FlankTheTank", "FlavorCapitan", "SomethingFishy3", "FlawlessGame", "FluffySardine", "Flyingfender", "FootBarn", "Firewall4", "FlossPatrol82", "Forge62018", "ForksNSporks", "ForlornMorning", "FluffyMuffin8", "ForsakenVoyage", "Forbidden60", "ForkAndKnife17", "ForkSpoonKnife42", "Fortifiable", "FreeCookies", "FortGoodNite43", "FortniteKid34558", "Frediculous20", "FreeMinded49", "Freylis21", "FriendlySniper27", "FrogSpawn42", "FunkLogic17", "FunkyFresh1349", "Frostbitten86", "FuzzyPickl3s", "g0tmy3Y3onU", "FuriousBug50", "GalaxyBrain77", "GamerGreat30", "GameWinnerz87", "Gaargod55", "Glamour67", "FunSized86", "Freefire63", "GeoForts", "GiantDaisy", "Goosezilla13", "Gatordile81", "GiaPuppy", "GhostColour6", "GigaWatt10k", "GimmeCrisps", "GimmeMoar", "FancyPumpkin87", "GlassCannister", "GlitterMantis", "GhostChicken12", "Giuseppina71", "Gkublok13", "GloatingEmu", "Glopazoid", "GlowBeetle41", "GnomeOverlord", "FlimsyGoat", "GoblinSelfie", "GnomeRider16", "GoldenCardamom", "Goldie971", "GoldenMage12", "GoldenManatee6", "GolfVoid", "Going4Gold17", "GoneFishin15", "GardenDolphin", "GradedOnACurve", "GotHeartburn", "gonnagetcha15", "Gooddoggo80", "Gigabyte51", "GreasyGoal82", "Greedy33", "Initialize0", "Dominator25", "Gridl0cked", "Grandma40", "GrannyGunner3", "GreatGriffin28", "GoodDawg13", "GrumbleofPugs6", "GrimRanger72", "Guacamoldy7", "GuardianHeart4", "GuessWhat23", "Gurshwunner", "H1pC0c0nut", "HaaalpMe", "GunGoesPewPew38", "HangryBuddy", "HamsterTaxi", "Hydrohawk7", "HaHaHeeHee73", "HalfEatenPizza82", "HandsomeLemon34", "HashTagonistic", "HappyMelon50", "HazardousPaste", "HashtagToad57", "HeliumHog", "Here4Dancing", "HawkWrath74", "HermitCrab26", "Hevymeddle", "PlzBeNiceToMe", "HopOnDown20", "HelloMyDude54", "Hashbrown31", "HollowBrick5", "HeyThereFriend81", "MajesticMutant", "HeroicHealer71", "Hoodwinked12", "Hiveminder97", "HotelBlankets", "HowAreMy90s", "Horse4227", "HubcapDonuts", "SpringChicken10", "ISeeCiabatta", "Howitzer98", "iAteMySpacebar", "IAmW4t3r", "IronHype58", "HomeSkillet95", "Hollywood70", "IckyWombat", "ifyougotem", "IGottaGoToBed", "IceFork43", "Ichthys25", "IHaveFullBrick", "IGotSticks85", "IhaveAGoodElo", "IHaveFullMetal", "IHateBacon35", "ImGonnaWin2234", "InflatedCouch", "InsideAgent", "LetsBePals23", "ImFam0us24", "InfinityPigeon66", "ImReallyADog76", "IntoTheOcean", "InverseUnicorn95", "IronBoss86", "IrritatedIris", "IsBruceHome", "InnoScent24", "IronMade20", "Irontide57", "SalsaVerde50", "SilentRogue98", "IvanDude0001", "IsOnlyGame12", "IamPizza5", "BillysMom17", "ElectricKitten12", "MarathonWalker", "LostYeti57", "MagicJackie8", "JebidiahSparks", "VeryMuchGG", "TallestAnt4", "JewelOfWisdom", "JellyBeats81", "JollyGoat46", "JustSugar85", "JonnyTheKid52", "JonesyForever35", "ImmortalMango66", "Happy2Bhere39", "JumpyMcJump64", "JackalViper", "JustBuster73", "TermiteMuscles", "KenCrunch", "KeyFlamingo", "VerticalSlice", "Juxtapose48", "KatKat200239", "WigglyCow", "KingFlexor", "SimplyKraken", "KeepScrolling95", "KingOfFudge", "ThroneBlade47", "KimchiFighter13", "BoogieKing85", "Knowaguy", "KingToucan2", "KingKoala82", "FickleKnight20", "DoomCrow74", "ColorfulCoyote", "Kragoth93", "Quack4Bread", "Kregore73", "Shadow74739", "LambFury", "LavaHound68", "JungleProwler25", "1337Sk1lz", "Landsnail80", "LarsTheKid25", "Laserfrog44", "ManiacMeerkat49", "JustABitEpic", "LewtGoblin7", "Liftoff36", "Lightsp33d79", "LilBandit94", "LilGrande56", "LittlePidgeon", "LaidBackBeats", "LousyCentaur", "LovelyLemur", "LobbyBound43", "LilMeowMeow50", "DangerLeopard", "LootTrooper51", "Mayonnaise48", "LadyLuck75", "Lulabyebye", "LuckyNumber4279", "LuckyLadybug65", "MagicQuail", "MaximumMad53", "Lizardfish49", "MajorProdigy51", "majorOOF49", "MadBrad50", "Makreth4", "Mandible13", "Manwell65", "MarineDog54", "Malakai96", "MaximumBro3", "MaximusIon59", "MaybeNot40", "MeanSardine", "KittyCat80", "McCucumber71", "McLawnmower91", "MegaYeet98", "MemoryGobbler", "Megacrash21", "Meshuncle", "MeLlamoJefe76", "Meshdaddy85", "MightyMonkfish", "MightySobek", "MidnightScar26", "Memphis31", "Marionette84", "Thx4DaLoot14", "MeowMeow38", "MissedJumpshot", "Mission1536", "MintElephant26", "RareOrange", "MisterTaboo", "MisterMosquito0", "MongLason", "MooseRampage", "UltraMom83", "MondayMourning82", "MoreOfTheSame", "MoonWizard76", "MsFroggy123", "Monolith95", "Mouthful95", "SpeedSparrow47", "MrBurgers39", "MayorMVP", "MuddyBoots7", "Nanochunks", "JokeFountain", "SwampRhino", "MutantGecko7", "NavyQuail", "Nashtyboy67", "NeoDynamic", "Fearmaster62", "Mountain83", "NeonSalmon", "NegativeNight7", "NocturnePatrol", "NomnomCarver", "MysteryMan79", "NeoHero4", "NonCarbon8", "ZeroOverDrive", "ElegantBeast39", "TooManyBeets", "NotMyLasagna18", "Numbers789", "Nickolai62", "NoodleSoup83", "Number141", "OblongWidget", "NumeroDos28", "OddComplex85", "OldWaterBottle28", "OleReliable78", "OneMillion17", "OneGlimpse87", "OnlyMust4rd", "OneMillionAnts24", "OpenShutCase", "OpenSeason23", "OrangeTango33", "Overtime46", "TroubledTaco45", "9000Hippos", "Ouboudah25", "OxfordCommas", "ItsAlwaysMe", "Othello54", "Ophelia66", "Paracord", "PopcornSalt3", "PapaParadise82", "ParanoidCactus", "PebbleSpider", "NotAPalindrome38", "PapaJimbo9", "PepperTaxi", "PeskyInfant", "PickaxeUAQ", "FrogTheCat18", "Smoothie66", "PizzaUnic0rn", "PerpleXed79", "Pinnacle6", "PlatinumPony", "PirateWizard22", "PlayOnRepeat", "Playmaker365", "PlasticBullets62", "PoachedPepper", "PortableOx", "PortaSniper", "PLZST0P75", "pleaseletmewin10", "PotatoCupid", "ViciousPie44", "PowerFlank", "PrancingPwnee", "PrimeSystem", "PrinceWombat", "PrincessImp", "PotsNPans39", "Prisoner19A", "PsyonicOx", "PurpleRocks99", "QuartetUltra", "QuantumFig", "PumpkinKnight83", "PureSneak92", "QuadAlex13", "QWERTYb0ss", "R00kMine6", "RabbitKicks", "PurpleCrayon85", "R0ckStar5", "Ramsbottle", "RainbowZebra36", "RandoDog73", "Rainmaker67", "Ramp4ge71", "RavensRevenge13", "RatherBFishin0", "RealMisfortune", "RelaxOkay", "Reach4TheSky54", "RedOrange2240", "Rhett5408", "RiskyDigits", "RagePower81", "Riftmage54", "Riboflavin52", "RoarTiger24", "GoodRobin6", "RoyaleCorral", "RocketBoi87", "Rocking7614", "RudeAwaken1ngz", "Roundhouse47", "SalemSquid", "RustyShine93", "SLUGshot65", "Sabretooth67", "Salamander8910", "Sandra6000", "SandSpider2000", "SalsaPants36", "SaltySandwich81", "SappyPirate", "Sandwitch90", "SassyJazzhands", "ScorpionOne50", "UnderwaterSpy77", "SeagullTamer", "BitterSecret", "SeeUFriday", "Gearhead46", "SergeantSummer", "SeriousSteve35", "Sevarog3", "Seven8Nine93", "ShadowArrow58", "Sapphire59", "SilverBear89", "BubbleHunter22", "ShieldHorse63", "Shepard52", "SwampJackal", "ShiniestBovine", "ShogunGiraffe", "Brainshocked0", "Shoot2Thrill25", "Shotdrop87", "ShootyMcGee40", "ShoTTy4Life48", "Sharkboy61", "Shotty2thebody66", "ShottyBOI1", "SickPapaya", "ShrimpHeaven74", "Shrimpz62", "SilverySliver", "SilentBanana17", "SimplyTheBest97", "SirChimera83", "SirTricksALot21", "SizzlinChamp", "SixesAndSevens65", "SkeletonMonkey14", "Slammie9", "sleepingmantis47", "SlickElephant", "SleepyPete56", "SMGsRdaBest", "Smellwonk", "Pickles60", "SlurpItUp93", "Sn00tyMagician", "SneakyBush9898", "SniperCharlie92", "JakeTheSnake7770", "SnipersDelight50", "Reaper1487", "SmittenKitten4", "GetScoped92", "SoFastMan", "Sniper36094", "Snowday95", "Solocamper8", "SoggyCookie26", "Renegade53", "SoloSpy86", "SonicComet37", "SoulIntellect", "SoSweaty63", "SoulSpecter", "SpaceRivers", "BridgeBuilder87", "Soundthealarm18", "SpaceChimp18", "SpaceLight13", "SpaghettiCode77", "SpiderMitten", "SpokenWard", "SpookyLeader21", "SpeedyTheCat98", "SquadMaster22", "StaleGrapes", "SporkMaster20", "StarryGolds", "SquadUp98", "Squar3R00t5", "AtTheBeach321", "StarWarden80", "StayHydrated41", "SteelGoose18", "StoicAlmond", "TheFreezer21", "StickyFingers60", "Sugartech", "StrangePlant87", "StringCheese15", "Sundown57", "Subversa39", "GoodIRL", "SuperPoshGrape", "SuperCandyGurl77", "Syrupmancer", "TacoArmada", "SuperDogCat43", "SurfRider10146", "Swabbie23", "TacticalFish64", "TacoHands33", "TAgYOuRIt9", "TaterTots6789", "Tamerlan30", "Telepwn78", "TearCollector18", "Telltool", "TankBro85", "M0arMinutes", "TepidPorridge", "FroyoLicker", "ThatHURTS30", "DangerZero32", "Thannis80", "QueenBeet74", "CatsClause", "TheBestThereIs45", "Tacocat60", "FenderBlender7", "TheFlopperKing", "MorninWaffles", "FishermanJoe86", "MyNameIsHelga15", "SlurpMaster650", "OnetrickWonder64", "Stinger85", "WindedCrusader", "Monkeyking17", "ThreeJabLad", "NullAndVoid58", "Notatest22", "ThermalDragon39", "ThisSideUp87", "GunShowTickets", "TigerDreads", "ThunderKarma33", "WowerZower", "TinyMcLarge", "TickTickBoom57", "Tigertooth91", "Time2Go80", "TLDR4life", "TigerSmash3", "TinyMoose50", "DrumGunnar", "TopDanger28", "TotallyJeff", "TreesapBetty", "BestRegards81", "Triangulated86", "TryAgain49", "FreshFish71", "TurtleUp12", "TwoHitWonder97", "TwoWeeks18", "UndeadBadger", "UltimateSteve26", "Valley6789", "UltraDavid26", "Untouchable92", "Mascot2458", "Vectron29", "PureBacon94", "VeggieBurger24", "WaffleDoctor", "VisionRunner18", "WanderAgent", "CyborgWalrus6", "WalkInThePark66", "WildfireWizard", "WalkTheDog80", "Vertigo70", "Warning1496", "WildCactusBob", "Warsiren14", "Whitman40", "WeekendWarrior81", "WickedWasp10", "Wildonkey", "Wondertail", "WrathofKnight", "Wolfman11", "WolfPhantom46", "WiggleShark28", "XenoBotanist27", "XxBonemealxX", "xX360NoScopeXx28", "xXAnonymousXx30", "Yarley0001", "HoorayBeets", "XxCoolNamexX63", "XxR3AP3RxX64", "YoureNotYour", "YeetLife35", "YellowSauce80", "YourBestFriend63", "UltimateZenith14", "Bubbles41", "Yeetman57", "Scorpio62", "WhimsicalChair", "OrneryPotato", "VagrantSaladMan", "DoublePlusGood", "GetitGotitGood", "JudgeFudge", "BobDobaleena", "BobbumMan", "Equipmunk", "XxRaffiBombxX", "brun026", "leoz1nnn1", "JoyxxxRJ", "XsniperzX1", "royaleking15", "loco^das^lhamas", "segura_meu_HS", "Mánu_Mázinha", "capivara16", "TheMônia1", "cauê_sp_97", "julianoÍÍÍBR", "dani_gato1", "jogadorsemnome05", "marcãoBA_BR", "João_SP", "Extrupicio3", "torpekills", "pAnDoRa10", "tligtlig", "lek_rj_br", "2joãozinho_bh2", "carniceir00", "XXplosiv00", "topzer@@@", "k1íí3R", "filipinh0sp", "mr_jonjon", "zzPAPAICHEGOUzz", "kt1r0_100", "biel~30", "chinela_voadora1", "`tigredoagreste`", "&darkBeast&", "XxdivadaskllxX", "pulgaPG07", "dead_docks", "x0baiacubolad0x", "PatatinoSalvahe", "DestruyenFritas", "disloka01996", "xXxdark_tonixXx", "pedrileanguile", "AngryMiau", "locodelcoco8836", "asdruval_18", "pepinovski92", "señorsentin", "ginga871", "detrasdeti777", "crazycharly992", "burlaosquad99", "Lallamaquellama1", "illomenuohersot", "M1st3r0wn3r", "Rrrrumba98", "MrPiumPium", "LordHamburguesa1", "Aplastafritas", "El_Pr098", "PatatasHazard", "ZeroHamburgesa", "Robak1lls", "Chimuelopr0", "Pr0K1ller07", "NotDefaultPlayer", "UltimatePr0Play", "LlamaSpecialist0", "Best_Llama_Ever", "PatatasScope", "JustAnotherPro42", "CrazyAlpaca98", "gingerbunny125", "pineappleghost777", "D34THBR1NG3R12", "Deadly_Sparkles" }
 local total_jokers = #predefined_joker_names
 
 local joker_name = nil
 local b_was_down = false
 
+do
 local original_game_update = Game.update
 function Game:update(dt)
     original_game_update(self, dt)
@@ -5426,6 +5419,7 @@ function Game:update(dt)
         b_was_down = b_is_down
     end
 end
+end
 
 
 SMODS.Joker {
@@ -5443,7 +5437,7 @@ SMODS.Joker {
             name = "Battle Bus",
             text = {
                 "Gains {C:chips}+#1#{} Chips for each Joker when scoring",
-                "{C:inactive}Currently{} {C:chips}+#2#{} {C:inactive}Chips"
+                "{C:inactive}Currently:{} {C:chips}+#2#{} {C:inactive}Chips"
             }
         }
     },
@@ -5506,7 +5500,7 @@ SMODS.Joker
         {
             'When {C:attention}leaving a shop{} {C:mult}without{} purchasing anything',
 			'Gain {X:mult,C:white}X#2#{} Mult',
-            '{C:inactive}Currently {}{X:mult,C:white}X#1#{}{C:inactive} Mult{}'
+            '{C:inactive}Currently: {}{X:mult,C:white}X#1#{}{C:inactive} Mult{}'
         }
     },
     atlas = 'Jokers',
@@ -5573,8 +5567,7 @@ SMODS.Joker
         if context.joker_main then
             return {
                 card = card,
-                Xmult_mod = card.ability.extra.Xmult,
-                message = 'X' .. card.ability.extra.Xmult,
+                Xmult = card.ability.extra.Xmult,
                 colour = G.C.MULT
             }
         end
@@ -6002,7 +5995,7 @@ SMODS.Joker{
             text = {
                 "Every LTM consumable used adds {C:mult}+#2#{} Mult",
                 "Spawn 2 Negative {C:purple}LTM Cards{} upon obtaining this Joker",
-                "{C:inactive}Currently{} {C:mult}+#1# {C:inactive}mult",
+                "{C:inactive}Currently:{} {C:mult}+#1# {C:inactive}mult",
             }
         }
     },
@@ -6325,7 +6318,7 @@ SMODS.Joker {
             "When {C:attention}blind selected{}, {C:mult}destroy{}",
             "every {C:purple}LTM Card{} in your consumable",
             "area and gain {C:chips}+#1# {C:chips}Chips{} per card destroyed",
-            "{C:inactive}Currently{} {C:chips}+#2# {C:inactive}Chips"
+            "{C:inactive}Currently:{} {C:chips}+#2# {C:inactive}Chips"
         }
     },
     config = {extra = {stored_chips = 0, chips_per_card = 50}},
@@ -6661,7 +6654,7 @@ if config.newcalccompat ~= false then
             text = {
                 "{C:mult}Destroy{} one random Card when first hand is drawn",
                 "Gain {C:mult}+#1#{} Mult for each Card destroyed in this way",
-                "{C:inactive}Currently {C:mult}+#2#{} {C:inactive}Mult{}",
+                "{C:inactive}Currently:{} {C:mult}+#2#{} {C:inactive}Mult{}",
             }
         },
         rarity = 1,
@@ -6751,7 +6744,7 @@ SMODS.Joker{
         text = {
             "This Joker Gains {X:mult,C:white}X#1#{} Mult",
             "for each {C:attention}Flipped{} card held in hand",
-            "{C:inactive}Currently {X:mult,C:white}X#2#{}{C:inactive} Mult"
+            "{C:inactive}Currently:{} {X:mult,C:white}X#2#{}{C:inactive} Mult"
         }
     },
     rarity = 2,
@@ -6792,8 +6785,7 @@ SMODS.Joker{
         end
         if context.joker_main then
             return {
-                message = localize{type='variable', key='a_xmult', vars={card.ability.extra.Xmult}},
-                Xmult_mod = card.ability.extra.Xmult,
+                Xmult = card.ability.extra.Xmult,
             }
         end
     end,
@@ -6972,7 +6964,7 @@ SMODS.Joker {
         text = {
             "{C:chips}#1#{} Chips for each hand played",
             "At 0 gain an extra Joker slot",
-            "{C:inactive}Currently{} {C:chips}+#2# {C:inactive}Chips"
+            "{C:inactive}Currently:{} {C:chips}+#2# {C:inactive}Chips"
         }
     },
     config = {extra = {stored_chips = 200, chips_per_card = -10, slot_granted = false}},
@@ -7002,10 +6994,10 @@ SMODS.Joker {
                     card.ability.extra.stored_chips = new_stored_chips
 
                     -- Show message as "-10 Chips" (without formatting issues)
-					card_eval_status_text(card, 'extra', nil, nil, nil, {
-						message = string.format("-%d Chips", math.abs(chips_lost)),
+                    card_eval_status_text(card, 'extra', nil, nil, nil, {
+                        message = string.format("-%d Chips", math.abs(chips_lost)),
                         colour = G.C.CHIPS
-					})
+                    })
 
                     -- If stored chips hit zero and slot hasn't been granted, grant an extra Joker slot
                     if new_stored_chips == 0 and not card.ability.extra.slot_granted then
@@ -7030,10 +7022,16 @@ SMODS.Joker {
         end
     end,
 
-    remove_from_deck = function(self, card)
-        -- Remove the extra slot if the card is removed
+    remove_from_deck = function(self, card, from_debuff)
+        -- Remove the extra slot if it was granted
         if card.ability.extra.slot_granted then
             G.jokers.config.card_limit = G.jokers.config.card_limit - 1
+        end
+
+        -- Spawn the racing.png ad pop-up when destroyed/sold/removed
+        if Fortlatro and Fortlatro.spawn_ad then
+            Fortlatro.spawn_ad('racing.png')
+            play_sound("fn_weird3")
         end
     end
 }
@@ -7307,8 +7305,7 @@ SMODS.Joker{
       card.ability.extra.charge = 0
 
       return {
-        message = localize{type='variable',key='a_xmult',vars={mult_value}},
-        Xmult_mod = mult_value
+        Xmult = mult_value
       }
     end
   end,
@@ -7388,7 +7385,7 @@ SMODS.Joker{
       local mult_value = card.ability.extra.Xmult
       card.ability.extra.charge = 0  -- Reset charge counter
 
-      return {message = localize{type='variable',key='a_xmult',vars={mult_value}}, Xmult_mod = mult_value}
+      return { Xmult = mult_value}
     end
   end,
 
@@ -7579,7 +7576,7 @@ if config.newcalccompat ~= false then
                 text = {
                     "Adds the sell value of all owned",
                     "{C:attention}Jokers{} and {C:attention}Consumables{} to mult",
-                    "{C:inactive}Currently {C:mult}+#1#{} {C:inactive}Mult{}",
+                    "{C:inactive}Currently:{} {C:mult}+#1#{} {C:inactive}Mult{}",
                 }
             }
         },
@@ -7702,6 +7699,7 @@ end
 ----------------------------------------------
 ------------JANE BALATRO CODE BEGIN----------------------
 
+do
 local card_is_suit_ref = Card.is_suit
 function Card:is_suit(suit, bypass_debuff, flush_calc)
     local ret = card_is_suit_ref(self, suit, bypass_debuff, flush_calc)
@@ -7718,6 +7716,7 @@ function Card:is_suit(suit, bypass_debuff, flush_calc)
         end
     end
     return ret
+end
 end
 
 
@@ -7755,7 +7754,7 @@ SMODS.Joker{
         text = {
             "Each discarded card has a {C:green}#1# in #2#{} chance",
             "to be {C:mult}destroyed{} instead granting {C:chips}+#3#{} chips",
-            "{C:inactive}Currently{} {C:chips}+#4# {C:inactive}Chips"
+            "{C:inactive}Currently:{} {C:chips}+#4# {C:inactive}Chips"
         }
     },
     config = {
@@ -7841,7 +7840,7 @@ if config.newcalccompat ~= false then
             text = {
                 "This Joker Gains {C:mult}+#2#{} Mult",
                 "if played hand contains a {C:spades}Dark{} {C:clubs}Suit{} Flush",
-                "{C:inactive}Currently{} {C:mult}+#1#{}{C:inactive} Mult",
+                "{C:inactive}Currently:{} {C:mult}+#1#{}{C:inactive} Mult",
                 "Idea: BoiRowan"
             }
         },
@@ -7912,7 +7911,7 @@ SMODS.Joker {
         text = {
             "This Joker Gains {C:chips}+#1#{} Chips",
             "if played hand contains a {C:hearts}Light{} {C:diamonds}Suit{} Flush",
-            "{C:inactive}Currently{} {C:chips}+#2#{}{C:inactive} Chips",
+            "{C:inactive}Currently:{} {C:chips}+#2#{}{C:inactive} Chips",
             "Idea: BoiRowan"
         }
     },
@@ -8201,7 +8200,7 @@ if not ((SMODS.Mods["Multiplayer"] or {}).can_load) then
             text = {
                 "When a {C:attention}Debuffed{} Card is played {C:mult}destroy{} it",
                 "Gains {C:chips}+#3#{} Chips and {C:mult}+#4#{} Mult for every card destroyed this way",
-                "{C:inactive}Currently{} {C:chips}+#1#{} {C:inactive}Chips{} {C:mult}+#2#{}{C:inactive} Mult",
+                "{C:inactive}Currently:{} {C:chips}+#1#{} {C:inactive}Chips{} {C:mult}+#2#{}{C:inactive} Mult",
                 "Idea: BoiRowan"
             }
         },
@@ -8325,7 +8324,7 @@ if config.newcalccompat ~= false then
             name = 'Slurp Series',
             text = {
                 'This Joker gains {C:mult}+#2#{} Mult for every unused {C:chips}Hand{} at end of round',
-                '{C:inactive}Currently {}{C:mult}+#1#{} {C:inactive}Mult{}',
+                '{C:inactive}Currently: {}{C:mult}+#1#{} {C:inactive}Mult{}',
                 'Idea: BoiRowan'
             }
         },
@@ -8388,7 +8387,7 @@ SMODS.Joker
 		text = 
 		{
 			'{C:chips}+#2#{} Chips for every unused {C:mult}Discard{} at end of round',
-			'{C:inactive}Currently {}{C:chips}+#1#{} {C:inactive}Chips{}',
+			'{C:inactive}Currently: {}{C:chips}+#1#{} {C:inactive}Chips{}',
 			'Idea: BoiRowan'
 		}
 	},
@@ -8528,6 +8527,7 @@ SMODS.Joker{
 ----------------------------------------------
 ------------AIMBOT CODE BEGIN----------------------
 
+do
 local sc = Card.set_cost
 function Card:set_cost()
 	sc(self)
@@ -8537,6 +8537,7 @@ function Card:set_cost()
 	end
 
 	
+end
 end
 
 if not ((SMODS.Mods["Multiplayer"] or {}).can_load) then
@@ -8631,8 +8632,7 @@ SMODS.Joker {
         end
 
         return {
-            message = localize {type = 'variable', key = 'a_xmult', vars = {card.ability.extra.Xmult}},
-            Xmult_mod = card.ability.extra.Xmult,
+            Xmult = card.ability.extra.Xmult,
         }
     end,
 }
@@ -8743,8 +8743,7 @@ SMODS.Joker {
         end
 
         return {
-            message = localize {type = 'variable', key = 'a_xmult', vars = {card.ability.extra.Xmult}},
-            Xmult_mod = card.ability.extra.Xmult,
+            Xmult = card.ability.extra.Xmult,
         }
     end,
 }
@@ -8817,8 +8816,7 @@ SMODS.Joker {
 
         -- Apply the multiplier effect
         return {
-            message = localize {type = 'variable', key = 'a_xmult', vars = {card.ability.extra.Xmult}},
-            Xmult_mod = card.ability.extra.Xmult,
+            Xmult = card.ability.extra.Xmult,
         }
     end,
 
@@ -8886,8 +8884,7 @@ SMODS.Joker {
 
         -- Apply the multiplier effect
         return {
-            message = localize {type = 'variable', key = 'a_xmult', vars = {card.ability.extra.Xmult}},
-            Xmult_mod = card.ability.extra.Xmult,
+            Xmult = card.ability.extra.Xmult,
         }
     end,
 
@@ -9073,7 +9070,7 @@ SMODS.Sound({
             text = {
                 "Gains {C:mult}+#1#{} Mult for every {C:attention}unscored card{} in played hand",
                 "{C:attention}Resets{} if played hand has no unscored cards",
-                "{C:inactive}Currently {C:mult}+#2#{}{C:inactive} Mult", 
+                "{C:inactive}Currently:{} {C:mult}+#2#{}{C:inactive} Mult", 
                 "Idea: BoiRowan",
             }
         },
@@ -9447,7 +9444,7 @@ if config.newcalccompat ~= false then
             name = 'Hide And Seek',
             text = {
                 "Gains {C:mult}+#2#{} Mult if {C:attention}played hand{} has exactly {C:attention}#1#{} unscored cards",
-                "{C:inactive}Currently {C:mult}+#3#{}{C:inactive} Mult", 
+                "{C:inactive}Currently:{} {C:mult}+#3#{}{C:inactive} Mult", 
                 "Idea: BoiRowan",
             }
         },
@@ -9527,7 +9524,7 @@ end
                 name = "Kevin The Cube",
                 text = {
                     "Gain {C:mult}+#2#{} Mult for every {C:purple}Cubic{} card in your full deck",
-                    "{C:inactive}Currently {C:mult}+#1#{} {C:inactive}Mult",
+                    "{C:inactive}Currently:{} {C:mult}+#1#{} {C:inactive}Mult",
                 }
             }
         },
@@ -9601,7 +9598,7 @@ SMODS.Joker {
         text = {
             "If {C:chips}Hands{} and {C:red}Discards{} are {C:attention}equal{} at end of round",
             "Gain {X:mult,C:white}X#2#{} Mult per unused {C:chips}Hand{}",
-            "{C:inactive}Currently {X:mult,C:white}X#1#{C:inactive} Mult",
+            "{C:inactive}Currently:{} {X:mult,C:white}X#1#{C:inactive} Mult",
 			"Idea: BoiRowan",
 			"Art: {C:attention}MushiJutsu{}",
         }
@@ -9646,8 +9643,7 @@ SMODS.Joker {
 
         if context.joker_main then
 			return {
-			message = localize{type='variable',key='a_xmult',vars={card.ability.extra.xmult}},
-			Xmult_mod = card.ability.extra.xmult,
+			Xmult = card.ability.extra.xmult,
 			}
 		end
 	end,
@@ -9951,7 +9947,7 @@ SMODS.Joker{
     text = {
       "Gain {X:mult,C:white}X#1#{} Mult for every {C:attention}different{} hand type played",
       "When {C:attention}all hand types{} have been played gain {X:mult,C:white}#2#X{} Mult and {C:attention}reset{}",
-      "{C:inactive}Currently {X:mult,C:white}X#3#{C:inactive} Mult",
+      "{C:inactive}Currently:{} {X:mult,C:white}X#3#{C:inactive} Mult",
       "{C:inactive}Unplayed:",
       "{C:attention}#4#",
       " ",
@@ -10055,8 +10051,7 @@ SMODS.Joker{
 
     if context.joker_main then
       return {
-        message = localize{type='variable', key='a_xmult', vars={card.ability.extra.Xmult}},
-        Xmult_mod = card.ability.extra.Xmult
+        Xmult = card.ability.extra.Xmult
       }
     end
   end,
@@ -10230,7 +10225,7 @@ SMODS.Joker{
             name = "Default Joker",
             text = {
                 "If {C:attention}played hand{} contains no modified cards gain {C:mult}+#2#{} Mult ",
-                "{C:inactive}Currently{} {C:mult}+#1# {C:inactive}mult",
+                "{C:inactive}Currently:{} {C:mult}+#1# {C:inactive}mult",
 				"Idea: BoiRowan",
             }
         }
@@ -10406,7 +10401,7 @@ SMODS.Joker{
     text = {
       "{C:mult}+#1#{} Mult if {C:attention}played hand",
       "Is the same as the {C:attention}final hand{} of the {C:attention}previous round",
-      "{C:inactive}Currently {C:attention}#3#",
+      "{C:inactive}Currently:{} {C:attention}#3#",
 	  "Idea: BoiRowan"
     }
   },
@@ -10475,7 +10470,7 @@ SMODS.Joker{
     text = {
       "{C:chips}+#1#{} Chips if {C:attention}played hand",
       "Is the same as the {C:attention}final hand{} of the {C:attention}previous round",
-      "{C:inactive}Currently {C:attention}#3#",
+      "{C:inactive}Currently: {C:attention}#3#",
 	  "Idea: BoiRowan"
     }
   },
@@ -10543,7 +10538,7 @@ SMODS.Joker{
     name = 'Daily Quest',
     text = {
       "Gain {X:mult,C:white}X#2#{} Mult after {C:attention}#5#{} consecutive {C:attention}same hands{}",
-      "{C:inactive}Currently {X:mult,C:white}X#1#{} {C:inactive}Mult{}",
+      "{C:inactive}Currently: {X:mult,C:white}X#1#{} {C:inactive}Mult{}",
       "Idea: BoiRowan",
     }
   },
@@ -10764,7 +10759,7 @@ SMODS.Joker{
     text = {
       "This Joker Gains {X:mult,C:white}X#1#{} Mult",
       "When a {C:mult}Gnome{} is created from a {C:mult}Brick{} card",
-      "{C:inactive}Currently {X:mult,C:white}X#2#{C:inactive} Mult",
+      "{C:inactive}Currently: {X:mult,C:white}X#2#{C:inactive} Mult",
 	  "Idea: BoiRowan",
     }
   },
@@ -10810,8 +10805,7 @@ SMODS.Joker{
     end
     if context.joker_main then
       return {
-        message = localize{type='variable', key='a_xmult', vars={card.ability.extra.Xmult}},
-        Xmult_mod = card.ability.extra.Xmult,
+        Xmult = card.ability.extra.Xmult,
       }
     end
   end
@@ -10893,7 +10887,7 @@ SMODS.Joker{
         text = {
             "Earn {C:money}$#2#{} at the end of round for",
             "Every unique {C:purple}LTM Card{} used this run",
-            "{C:inactive} Currently {C:money}$#1#{}",
+            "{C:inactive} Currently:{} {C:money}$#1#{}",
 			"Idea: BoiRowan",
         }
     },
@@ -10945,7 +10939,7 @@ SMODS.Joker{
         text = {
             "This Joker gains {X:mult,C:white}X#2#{} Mult for",
 			"every unique {C:attention}consumable type{} used this run",
-            "{C:inactive} Currently {X:mult,C:white}X#1#{}",
+            "{C:inactive} Currently:{} {X:mult,C:white}X#1#{}",
             "Idea: BoiRowan",
         }
     },
@@ -10983,8 +10977,7 @@ SMODS.Joker{
     calculate = function(self, card, context)
         if context.joker_main then
             return {
-                message = localize{type='variable', key='a_xmult', vars={card.ability.extra.Xmult}},
-                Xmult_mod = card.ability.extra.Xmult,
+                Xmult = card.ability.extra.Xmult,
             }
         end
     end
@@ -11006,7 +10999,7 @@ SMODS.Joker{
         text = {
             "This Joker gains {X:mult,C:white}X#2#{} Mult for",
             "every unique {C:attention}consumable{} used this run",
-            "{C:inactive} Currently {X:mult,C:white}X#1#{}",
+            "{C:inactive} Currently:{} {X:mult,C:white}X#1#{}",
             "Idea: BoiRowan",
         }
     },
@@ -11038,8 +11031,7 @@ SMODS.Joker{
     calculate = function(self, card, context)
         if context.joker_main then
             return {
-                message = localize{type='variable', key='a_xmult', vars={card.ability.extra.Xmult}},
-                Xmult_mod = card.ability.extra.Xmult,
+                Xmult = card.ability.extra.Xmult,
             }
         end
     end
@@ -11198,8 +11190,7 @@ SMODS.Joker{
             -- Apply the multiplier only if it is the middlemost joker
             if is_middle then
                 return {
-                    message = localize{type='variable',key='a_xmult',vars={card.ability.extra.Xmult}},
-                    Xmult_mod = card.ability.extra.Xmult,
+                    Xmult = card.ability.extra.Xmult,
                 }
             end
         end
@@ -11244,8 +11235,7 @@ SMODS.Joker{
             -- Apply the multiplier only if it is the middlemost joker
             if hands_left >= card.ability.extra.hands then
                 return {
-                    message = localize{type='variable',key='a_xmult',vars={card.ability.extra.Xmult}},
-                    Xmult_mod = card.ability.extra.Xmult,
+                    Xmult = card.ability.extra.Xmult,
                 }
             end
         end
@@ -11405,8 +11395,7 @@ SMODS.Joker{
                 }), 'base')
 
                 return {
-                    message = localize{type='variable', key='a_xmult', vars={card.ability.extra.Xmult}},
-                    Xmult_mod = card.ability.extra.Xmult,
+                    Xmult = card.ability.extra.Xmult,
                 }
             end
         end
@@ -11420,12 +11409,14 @@ end
 ----------------------------------------------
 ------------SPRITE CODE BEGIN----------------------
 
+do
 local original_add_tag = add_tag
 function add_tag(tag, immediate)
     if next(SMODS.find_card("j_fn_Sprite")) then
 		original_add_tag(Tag(tag.key), immediate)
     end
     original_add_tag(tag, immediate)
+end
 end
 
 
@@ -11507,7 +11498,7 @@ SMODS.Joker {
         name = 'Shogun X',
         text = {
             "Gain {C:chips}+#1#{} Chips per {C:attention}Consumable{} used this Ante",
-            "{C:inactive}Currently{} {C:chips}+#2# {C:inactive}Chips",
+            "{C:inactive}Currently:{} {C:chips}+#2# {C:inactive}Chips",
 			"Idea: {C:tarot}kxttyfrickfish",
         }
     },
@@ -11571,7 +11562,7 @@ SMODS.Joker{
         text = {
             "The lower your game speed is", 
 			"the more mult this has",
-            "{C:inactive}Currently {X:mult,C:white} X#1# {C:inactive} Mult",
+            "{C:inactive}Currently:{} {X:mult,C:white} X#1# {C:inactive} Mult",
         }
     },
     rarity = 2,
@@ -11615,8 +11606,7 @@ SMODS.Joker{
             local final_xmult = card.ability.extra.Xmult * card.ability.extra.basemult
             
             return {
-                message = localize{type='variable', key='a_xmult', vars={final_xmult}},
-                Xmult_mod = final_xmult
+                Xmult = final_xmult
             } 
         end
     end
@@ -11635,7 +11625,7 @@ SMODS.Joker{
         text = {
             "Gain {X:mult,C:white}X#2#{} Mult",
 			"After {C:attention}#3# Antes",
-			"{C:inactive}Currently{} {X:mult,C:white}X#1#{} {C:inactive}Mult ",
+			"{C:inactive}Currently:{} {X:mult,C:white}X#1#{} {C:inactive}Mult ",
         }
     },
     rarity = 2,
@@ -11718,8 +11708,7 @@ SMODS.Joker{
 		
         if context.joker_main then
 			return {
-				message = localize{type='variable', key='a_xmult', vars={card.ability.extra.Xmult}},
-                Xmult_mod = card.ability.extra.Xmult,
+                Xmult = card.ability.extra.Xmult,
             } 
         end
     end
@@ -11851,6 +11840,7 @@ SMODS.Atlas{
     py = 95 
 	}
 	
+do
 local original_game_update = Game.update
 function Game:update(dt)
     original_game_update(self, dt)
@@ -11900,6 +11890,7 @@ function Game:update(dt)
             end
         end
     end
+end
 end
 
 SMODS.Joker {
@@ -12100,12 +12091,14 @@ SMODS.Joker{
 ------------FORTBYTE CODE BEGIN----------------------
 
 -- Ensure G.GAME.used_fortlatro_vouchers exist at 0 on game start/load
+do
 local igo = Game.init_game_object
 function Game:init_game_object(...)
     local ret = igo(self, ...)
     -- preserve values if loading a save; otherwise seed to 0
     ret.used_fortlatro_vouchers    = tonumber(ret.used_fortlatro_vouchers)     or 0
     return ret
+end
 end
 
 SMODS.Joker{
@@ -12115,7 +12108,7 @@ SMODS.Joker{
             name = "Fortbyte",
             text = {
                 "{C:mult}+#2#{} Mult for each {C:purple}Fortlatro{} Voucher redeemed",
-                "{C:inactive}Currently{} {C:mult}+#1#{} {C:inactive}Mult{}",
+                "{C:inactive}Currently:{} {C:mult}+#1#{} {C:inactive}Mult{}",
             }
         }
     },
@@ -12283,8 +12276,7 @@ SMODS.Joker{
         if context.joker_main then
             if G.GAME.FortniteInstalled then
                 return {
-                    message = localize{type='variable',key='a_xmult',vars={card.ability.extra.Xmult}},
-                    Xmult_mod = card.ability.extra.Xmult,
+                    Xmult = card.ability.extra.Xmult,
                 }
             end
         end
@@ -12297,6 +12289,7 @@ SMODS.Joker{
 --LOTS OF TRACKING CURRENTLY TRACKING ADDED SEALS, ENHANCEMENTS, JOKERS AND EDITIONS
 
 -- Save reference to original add_to_deck
+do
 local add_to_deckref = Card.add_to_deck
 
 function Card.add_to_deck(self, from_debuff)
@@ -12381,9 +12374,11 @@ function Card.add_to_deck(self, from_debuff)
 
     return add_to_deckref(self, from_debuff)
 end
+end
 
 
 -- applied seal tracking
+do
 local oldsetseal = Card.set_seal
 function Card:set_seal(_seal, silent, immediate)
     if _seal and self.area == G.hand then
@@ -12411,8 +12406,10 @@ function Card:set_seal(_seal, silent, immediate)
 
     return oldsetseal(self, _seal, silent, immediate)
 end
+end
 
 -- Applied enhancement tracking
+do
 local old_set_ability = Card.set_ability
 function Card:set_ability(ability, silent)
     local ret = old_set_ability(self, ability, silent)
@@ -12441,8 +12438,10 @@ function Card:set_ability(ability, silent)
 
     return ret
 end
+end
 
 -- Edition tracking with foil-on-joker guard, using applied self.edition
+do
 local set_edition_ref = Card.set_edition
 
 -- Helper to normalize an edition table to a string name
@@ -12504,9 +12503,11 @@ function Card:set_edition(edition, immediate, silent)
         end
     end
 end
+end
 
 
 -- Ensure seal + edition tables always exist when a run starts
+do
 local igo = Game.init_game_object
 function Game:init_game_object()
     local ret = igo(self)
@@ -12524,6 +12525,7 @@ function Game:init_game_object()
     ret.last_enhancement = ret.last_enhancement or nil
 
     return ret
+end
 end
 
 -- Helpers
@@ -12544,6 +12546,7 @@ end
 ------------MARVEL CODE BEGIN----------------------
 
 -- Ensure destroyed_jokers is a table on game start/load (migrate old numeric saves)
+do
 local igo = Game.init_game_object
 function Game:init_game_object(...)
     local ret = igo(self, ...)
@@ -12552,6 +12555,7 @@ function Game:init_game_object(...)
         ret.purchased_jokers = {}
     end
     return ret
+end
 end
 
 SMODS.Joker{
@@ -12569,7 +12573,7 @@ SMODS.Joker{
         text = {
             "This Joker gains {X:mult,C:white}X#2#{} Mult for",
             "every unique {C:attention}Joker{} obtained this run",
-            "{C:inactive}Currently {X:mult,C:white}X#1#{}",
+            "{C:inactive}Currently:{} {X:mult,C:white}X#1#{}",
             "Idea: BoiRowan",
         }
     },
@@ -12595,8 +12599,7 @@ SMODS.Joker{
 		if context.joker_main then
 			card.ability.extra.Xmult = card.ability.extra.Xmult_add * #G.GAME.purchased_jokers + 0.5
 			return {
-				message = localize{type='variable',key='a_xmult',vars={card.ability.extra.Xmult}},
-				Xmult_mod = card.ability.extra.Xmult,
+				Xmult = card.ability.extra.Xmult,
 			}
 		end
 	end,
@@ -12609,6 +12612,7 @@ SMODS.Joker{
 ------------CLUSTER CLINGER CODE BEGIN----------------------
 
 -- Save original method
+do
 local start_dissolve_original = Card.start_dissolve
 
 function Card:start_dissolve(...)
@@ -12661,6 +12665,7 @@ function Card:start_dissolve(...)
 
     -- Always call original method
     return start_dissolve_original(self, ...)
+end
 end
 
 SMODS.Joker{
@@ -12768,8 +12773,7 @@ SMODS.Joker{
 		
         if context.joker_main and G.GAME.blind.boss then
             return {
-                message = localize{type='variable',key='a_xmult',vars={card.ability.extra.Xmult}},
-                Xmult_mod = card.ability.extra.Xmult,
+                Xmult = card.ability.extra.Xmult,
             }
         end
 		
@@ -12793,7 +12797,7 @@ SMODS.Joker{
         text = {
             "This Joker gains {X:mult,C:white}X#2#{} Mult for",
             "every unique {C:mult}Seal{} obtained this run",
-            "{C:inactive}Currently {X:mult,C:white}X#1#{}",
+            "{C:inactive}Currently:{} {X:mult,C:white}X#1#{}",
             "Idea: BoiRowan",
         }
     },
@@ -12812,8 +12816,7 @@ SMODS.Joker{
             local count = seal_count()
             local xmult = 1 + card.ability.extra.Xmult_add * count
             return {
-                message = localize{ type = 'variable', key = 'a_xmult', vars = { xmult } },
-                Xmult_mod = xmult,
+                Xmult = xmult,
             }
         end
     end,
@@ -12835,7 +12838,7 @@ SMODS.Joker{
         text = {
             "This Joker gains {X:mult,C:white}X#2#{} Mult for",
             "every unique {C:dark_edition}Edition{} obtained this run",
-            "{C:inactive}Currently {X:mult,C:white}X#1#{}",
+            "{C:inactive}Currently:{} {X:mult,C:white}X#1#{}",
             "Idea: BoiRowan",
         }
     },
@@ -12854,8 +12857,7 @@ SMODS.Joker{
             local count = edition_count()
             local xmult = 1 + card.ability.extra.Xmult_add * count
             return {
-                message = localize{ type = 'variable', key = 'a_xmult', vars = { xmult } },
-                Xmult_mod = xmult,
+                Xmult = xmult,
             }
         end
     end,
@@ -12879,7 +12881,7 @@ SMODS.Joker{
         text = {
             "{C:mult}+#1#{} Mult for every {C:attention}Year{}",
             "since {C:attention}The Infinity Stones{} were in {C:purple}Fortnite{}",
-			"{C:inactive}Currently{} {C:mult}#2#{} {C:inactive}Mult{}",
+			"{C:inactive}Currently:{} {C:mult}#2#{} {C:inactive}Mult{}",
 			"Idea: Amineleguy"
         }
     },
@@ -12961,7 +12963,7 @@ SMODS.Joker{
         text = {
             "This Joker gains {X:mult,C:white}X#2#{} Mult for",
             "every unique {C:dark_edition}Enhancement{} obtained this run",
-            "{C:inactive}Currently {X:mult,C:white}X#1#{}",
+            "{C:inactive}Currently:{} {X:mult,C:white}X#1#{}",
             "Idea: BoiRowan",
         }
     },
@@ -12980,8 +12982,7 @@ SMODS.Joker{
             local count = enhancement_count()
             local xmult = 1 + card.ability.extra.Xmult_add * count
             return {
-                message = localize{ type = 'variable', key = 'a_xmult', vars = { xmult } },
-                Xmult_mod = xmult,
+                Xmult = xmult,
             }
         end
     end,
@@ -13010,12 +13011,14 @@ local function reset_vremade_idol_card()
 end
 
 -- Hook run start
+do
 local start_run_ref = Game.start_run
 function Game:start_run(args)
     start_run_ref(self, args)
 	if not next(SMODS.find_card('j_fn_Chewbacca')) then
 		reset_vremade_idol_card()
 	end
+end
 end
 
 ----------------------------------------------
@@ -13191,6 +13194,7 @@ SMODS.Joker({
 ----------------------------------------------
 ------------JULES GLIDER GUN CODE BEGIN----------------------
 
+do
 local Card_set_debuff=Card.set_debuff
 function Card:set_debuff(should_debuff)
 	if self.config.center and self.config.center ~= G.P_CENTERS.c_base and next(SMODS.find_card('j_fn_Jules')) then -- always be impossible to disable
@@ -13198,6 +13202,7 @@ function Card:set_debuff(should_debuff)
         return
     end
     Card_set_debuff(self,should_debuff)
+end
 end
 
 
@@ -13291,7 +13296,7 @@ SMODS.Joker{
         text = {
             "This Joker gains {X:mult,C:white}X#2#{} Mult for",
             "every {C:purple}C4{} used this run",
-            "{C:inactive}Currently {X:mult,C:white}X#1#{}",
+            "{C:inactive}Currently:{} {X:mult,C:white}X#1#{}",
         }
     },
     rarity = 2, cost = 8, unlocked = true, discovered = false,
@@ -13328,8 +13333,7 @@ SMODS.Joker{
             local count = card.ability.extra.c4_used
             local xmult = 1 + add * count
             return {
-                message = localize{ type = 'variable', key = 'a_xmult', vars = { xmult } },
-                Xmult_mod = xmult,
+                Xmult = xmult,
             }
         end
         
@@ -13360,6 +13364,7 @@ SMODS.Joker{
 ----------------------------------------------
 ------------SPECTRAL BLADE CODE BEGIN----------------------
 
+do
 local hook_spectral = Card.calculate_joker
 function Card:calculate_joker(context)
     if context.joker_main
@@ -13380,18 +13385,14 @@ function Card:calculate_joker(context)
 
             if total_xmult > 0 then
                 return {
-                    message = localize{
-                        type = 'variable',
-                        key = 'a_xmult',
-                        vars = { total_xmult }
-                    },
-                    Xmult_mod = total_xmult
+                    Xmult = total_xmult
                 }
             end
         end
     end
 
     return hook_spectral(self, context)
+end
 end
 
 
@@ -13579,6 +13580,7 @@ end
 ------------SQUID GAME DOLL CODE BEGIN----------------------
 
 -- Keep reference to the original Game.update
+do
 local original_game_update = Game.update
 
 -- Timer and next flip interval
@@ -13608,6 +13610,7 @@ function Game:update(dt)
         end
     end
 end
+end
 
 
 SMODS.Joker{
@@ -13617,7 +13620,7 @@ SMODS.Joker{
         text = {
             "Gain {X:mult,C:white}X#2#{} Mult for every {C:attention}consecutive{}",
             "{C:attention}successful{} round of {C:mult}redlight{} {C:green}greenlight{}",
-            "{C:inactive}Currently {X:mult,C:white}X#1#{} {C:inactive}Mult{}",
+            "{C:inactive}Currently:{} {X:mult,C:white}X#1#{} {C:inactive}Mult{}",
         }
     },
     rarity = 2,
@@ -13814,7 +13817,7 @@ SMODS.Joker {
         name = 'Scooby Snacks',
         text = {
             "Gain {C:chips}+#1#{} Chips every {C:attention}Round{} ",
-            "{C:inactive}Currently{} {C:chips}+#2# {C:inactive}Chips",
+            "{C:inactive}Currently:{} {C:chips}+#2# {C:inactive}Chips",
 			'Idea: {C:tarot}kxttyfrickfish{}',
         }
     },
@@ -13870,7 +13873,7 @@ SMODS.Joker{
         name = "Balalalini Blueprintini",
         text = {
             "{X:mult,C:white}X#1#{} Mult for every owned {C:attention}Brainrot{}", 
-            "{C:inactive}Currently {X:mult,C:white}X#2#{C:inactive} Mult",
+            "{C:inactive}Currently:{} {X:mult,C:white}X#2#{C:inactive} Mult",
             "Brainrots can appear multiple times",
             "Idea: {C:tarot}kxttyfrickfish{}",
         }
@@ -14050,6 +14053,7 @@ SMODS.Joker({
 ------------DAN_HAM CODE BEGIN----------------------
 
 -- Ensure G.GAME.music_changes exist at 0 on game start/load
+do
 local igo = Game.init_game_object
 function Game:init_game_object(...)
     local ret = igo(self, ...)
@@ -14057,11 +14061,13 @@ function Game:init_game_object(...)
     ret.music_changes     = tonumber(ret.music_changes)     or 0
     return ret
 end
+end
 
 local select_music_track_original = select_music_track
 
 
 -- Save original function
+do
 local old_get_current_music = SMODS.Sound.get_current_music
 
 -- Hook it
@@ -14077,6 +14083,7 @@ SMODS.Sound.get_current_music = function(self, ...)
     end
 
     return track
+end
 end
 
 if not ((SMODS.Mods["HotPotato"] or {}).can_load) then
@@ -14215,13 +14222,10 @@ SMODS.Joker{
 
 local succ, https = pcall(require, "SMODS.https")
 if not succ or not https or not https.asyncRequest then
-    --print("[Fortlatro] Error: SMODS.https module not available.")
     return
 end
 
-local last_update_time = 0
-local initial = true
-local update_interval = 60  -- seconds between refreshes
+local cached_views = 500000 -- Reasonable fallback default so it never starts at 0 views / 1X
 local channel_id = "UClG8odDC8TS6Zpqk9CGVQiQ"
 
 -- Parse YouTube view count; returns 0 if video is live/upcoming/unparsed
@@ -14234,7 +14238,6 @@ local function parse_view_count(body)
                  or body:match('"isUpcoming":true')
 
     if is_live then
-        --print("[Fortlatro] Debug: Video is a live/upcoming stream. Skipping...")
         return 0
     end
 
@@ -14254,28 +14257,26 @@ end
 -- Process candidate video IDs sequentially until a valid non-live video is found
 local function try_next_video(video_ids, index)
     if index > #video_ids then
-        --print("[Fortlatro] Reached end of RSS feed list without finding a non-live video with views.")
-        G.GAME.FortniteViews = 0
+        if G and G.GAME then G.GAME.FortniteViews = cached_views end
         return
     end
 
     local video_id = video_ids[index]
     local video_url = "https://www.youtube.com/watch?v=" .. video_id
-    --print("[Fortlatro] Testing Video ID [" .. index .. "/" .. #video_ids .. "]: " .. video_id)
 
     https.asyncRequest(video_url, function(code, body, headers)
         if not body or code ~= 200 then
-            --print("[Fortlatro] Failed HTTP request for video ID: " .. video_id)
             try_next_video(video_ids, index + 1)
             return
         end
 
         local views = parse_view_count(body)
         if views and views > 0 then
-            G.GAME.FortniteViews = views
-            --print("[Fortlatro] SUCCESS! Found valid uploaded video (" .. video_id .. ") with views: " .. views)
+            cached_views = views
+            if G and G.GAME then
+                G.GAME.FortniteViews = views
+            end
         else
-            --print("[Fortlatro] Video " .. video_id .. " is live/upcoming or unparseable. Checking next video...")
             try_next_video(video_ids, index + 1)
         end
     end)
@@ -14283,12 +14284,10 @@ end
 
 -- Step 1: Fetch channel RSS feed and gather all recent video IDs
 local function update_fortnite_views()
-    --print("[Fortlatro] Requesting RSS feed for channel: " .. channel_id)
     local rss_url = "https://www.youtube.com/feeds/videos.xml?channel_id=" .. channel_id .. "&t=" .. tostring(os.time())
 
     https.asyncRequest(rss_url, function(code, body, headers)
         if not body or code ~= 200 then
-            --print("[Fortlatro] Failed to fetch YouTube RSS feed. Code:", code or "nil")
             return
         end
 
@@ -14298,23 +14297,20 @@ local function update_fortnite_views()
         end
 
         if #video_ids > 0 then
-            --print("[Fortlatro] Found " .. #video_ids .. " videos in RSS feed. Scanning for latest uploaded video...")
             try_next_video(video_ids, 1)
-        else
-            --print("[Fortlatro] Could not find any video IDs in RSS feed.")
         end
     end)
 end
 
--- Hook into Game start
+-- Hook into Game start and populate G.GAME.FortniteViews immediately
 local start_run_ref = Game.start_run
 function Game:start_run(args)
-    --print("[Fortlatro] Game:start_run hooked, triggering update_fortnite_views()")
     start_run_ref(self, args)
+    G.GAME.FortniteViews = cached_views
     update_fortnite_views()
 end
 
---print("[Fortlatro] Initial script load, triggering update_fortnite_views()")
+-- Initial script load trigger
 update_fortnite_views()
 
 
@@ -14328,14 +14324,14 @@ SMODS.Joker{
         text = {
             "Gain {X:mult,C:white}X#2#{} Mult per {C:attention}500k{} views",
             "On the latest {C:purple}Fortnite{} upload",
-            "{C:inactive}Currently{} {X:mult,C:white}X#1#{} {C:inactive}Mult"
+            "{C:inactive}Currently:{} {X:mult,C:white}X#1#{} {C:inactive}Mult"
         }
     },
     atlas = 'Jokers',
     pos = { x = 3, y = 56 },
     config = {
         extra = {
-			x_mult_add = 1,
+            x_mult_add = 1,
         }
     },
     rarity = 2,
@@ -14343,28 +14339,31 @@ SMODS.Joker{
     blueprint_compat = false,
 
     loc_vars = function(self, info_queue, card)
-        local views = G.GAME.FortniteViews or 0
-        local per_million = views / 500000 + 1
+        local views = (G and G.GAME and G.GAME.FortniteViews) or cached_views or 500000
+        local current_xmult = 1 + ((views / 500000) * card.ability.extra.x_mult_add)
+
         return {
-            vars = { per_million, card.ability.extra.x_mult_add } -- #2# = per_million, #1# = raw views
+            vars = {
+                string.format("%.2f", current_xmult),
+                card.ability.extra.x_mult_add
+            }
         }
     end,
-	
-	--only show up if you have internet
-	in_pool = function(self)
-		return not not G.GAME.is_online
-	end,
+    
+    in_pool = function(self)
+        return not not (G and G.GAME and G.GAME.is_online)
+    end,
 
     calculate = function(self, card, context)
-	
-		--ensure this is updated regularly
-		if context.setting_blind then
-			update_fortnite_views()
-		end
-		
+        if context.setting_blind then
+            update_fortnite_views()
+        end
+
         if context.joker_main then
-            local mult = (G.GAME.FortniteViews / 500000) + 1
-            return { xmult = mult }
+            local views = (G and G.GAME and G.GAME.FortniteViews) or cached_views or 500000
+            local xmult_val = 1 + ((views / 500000) * card.ability.extra.x_mult_add)
+
+            return { xmult = xmult_val }
         end
     end,
 }
@@ -14373,79 +14372,75 @@ SMODS.Joker{
 ------------YOUTUBE CODE END----------------------
 
 -- =====================================================
--- Fortnite Live Player Count (Title Tag Parser)
+-- Fortnite Live Player Count (scraped from activeplayer.io)
 -- =====================================================
 
 local succ, https = pcall(require, "SMODS.https")
-if not succ or not https or not https.asyncRequest then
-    print("[Fortlatro] Error: SMODS.https module not available.")
-    return
+local https_ok = succ and https and https.asyncRequest
+
+local PLAYER_URL = "https://activeplayer.io/fortnite/"
+local MIN_INTERVAL = 120 -- seconds between fetches (the site only updates every 5 min)
+
+local last_fetch = 0
+local live_count = nil -- last good value, survives before G.GAME exists
+
+-- Pulls "Players now 2,288,930" (or the FAQ sentence) out of the page HTML
+local function parse_player_count(body)
+    local text = body
+        :gsub("<script.-</script>", " ")
+        :gsub("<style.-</style>", " ")
+        :gsub("<[^>]+>", " ")
+        :gsub("&nbsp;", " ")
+        :gsub("%s+", " ")
+        :lower()
+
+    local raw = text:match("players now%s*([%d,]+)")
+        or text:match("about%s+([%d,]+)%s+playing fortnite right now")
+        or text:match("([%d,]+)%s+playing fortnite right now")
+
+    if not raw then return nil end
+    return tonumber((raw:gsub(",", "")))
 end
 
-local function parse_number(str)
-    if not str then return 0 end
-    -- Removes commas and periods to handle various regional formats
-    local cleaned = str:gsub("[,%.]", "")
-    return tonumber(cleaned) or 0
+local function get_players()
+    return (G and G.GAME and G.GAME.FortnitePlayerCount) or live_count or 0
 end
 
-local function update_fortnite_player_count()
-    local primary_url = "https://activeplayer.io/fortnite/?t=" .. os.time()
-    local fallback_url = "https://fnzone.es/en/player-count"
+local function update_fortnite_players(force)
+    if not https_ok then return end
 
-    --print("[Fortlatro] Attempting Primary Source (ActivePlayer)...")
+    local now = os.time()
+    if not force and (now - last_fetch) < MIN_INTERVAL then return end
+    last_fetch = now
 
-    https.asyncRequest(primary_url, function(code, body)
-        local players = 0
-        
-        if code == 200 and body then
-            local num_str = body:match('<div class="aalivecounter%-stat%-value">([%d,]+)</div>')
-            players = parse_number(num_str)
+    https.asyncRequest(PLAYER_URL, function(code, body, headers)
+        if code ~= 200 or type(body) ~= "string" then
+            return
         end
 
-        if players > 0 then
-            G.GAME.FortnitePlayerCount = players
-            --print("[Fortlatro] SUCCESS! ActivePlayer Count: " .. players)
-        else
-            --print("[Fortlatro] Primary failed. Trying FNZone via Title Tag...")
-            
-            https.asyncRequest(fallback_url, function(f_code, f_body)
-                if f_code ~= 200 or not f_body then
-                    --print("[Fortlatro] FNZone Error: Response Code " .. tostring(f_code))
-                    return
-                end
-
-                -- Targets the <title> tag specifically based on your log:
-                -- Matches the red circle emoji OR start of tag, then the number
-                local f_num_str = f_body:match("<title[^>]*>[^%d]*([%d,%.]+)%s*|")
-
-                if f_num_str then
-                    local f_players = parse_number(f_num_str)
-                    G.GAME.FortnitePlayerCount = f_players
-                    --print("[Fortlatro] SUCCESS! FNZone Title Count: " .. f_players)
-                else
-                    --print("[Fortlatro] FNZone Error: Still couldn't find pattern in Title.")
-                    -- Debug: Print the title tag if found to see what Lua sees
-                    local title_check = f_body:match("<title[^>]*>(.-)</title>")
-                    --if title_check then print("[Fortlatro] Found Title Tag content: " .. title_check) end
-                end
-            end)
+        local players = parse_player_count(body)
+        if players then
+            live_count = players
+            if G and G.GAME then G.GAME.FortnitePlayerCount = players end
         end
     end)
 end
 
--- Initial call
-update_fortnite_player_count()
-
--- Hook into game start
+-- Hook into Game start
 local start_run_ref = Game.start_run
 function Game:start_run(args)
     start_run_ref(self, args)
-    update_fortnite_player_count()
+    G.GAME.FortnitePlayerCount = live_count
+    update_fortnite_players(true)
 end
 
+-- Initial script load
+update_fortnite_players(true)
+
+
 ----------------------------------------------
-------------PLAYER COUNT CODE BEGIN----------------------
+------------PLAYER COUNT CODE BEGIN-----------
+----------------------------------------------
 
 SMODS.Joker{
     key = "Event",
@@ -14454,54 +14449,91 @@ SMODS.Joker{
         text = {
             "Gain {X:chips,C:white}X#2#{} Chips per",
             "{C:attention}500k{} live {C:purple}Fortnite{} players",
-            "{C:inactive}Currently{} {X:chips,C:white}X#1#{} {C:inactive}Chips"
+            "{C:inactive}Currently:{} {X:chips,C:white}X#1#{} {C:inactive}Chips"
         }
     },
     atlas = "Jokers",
     pos = { x = 1, y = 57 },
-    config = {
-        extra = {
-            x_mult_add = 1
-        }
-    },
+    config = { extra = { x_mult_add = 1 } },
     rarity = 2,
     cost = 5,
     blueprint_compat = false,
 
     loc_vars = function(self, info_queue, card)
-        local players = G.GAME.FortnitePlayerCount or 0
-        local per_half_mil = players / 500000
-
+        local current_xchips = 1 + ((get_players() / 500000) * card.ability.extra.x_mult_add)
 
         return {
             vars = {
-                per_half_mil,
+                string.format("%.2f", current_xchips),
                 card.ability.extra.x_mult_add
             }
         }
     end,
-	
-	--only show up if you have internet
-	in_pool = function(self)
-		return not not G.GAME.is_online
-	end,
+
+    in_pool = function(self)
+        return not not (G and G.GAME and G.GAME.is_online)
+    end,
 
     calculate = function(self, card, context)
-
         if context.setting_blind then
-            update_fortnite_player_count()
+            update_fortnite_players()
         end
 
         if context.joker_main then
-            local players = G.GAME.FortnitePlayerCount or 0
-            local mult = players / 500000
-
-
-            return { xchips = mult }
+            local xchips_val = 1 + ((get_players() / 500000) * card.ability.extra.x_mult_add)
+            return { xchips = xchips_val }
         end
     end
 }
 
+
+----------------------------------------------
+------------PLAYER COUNT CODE BEGIN-----------
+----------------------------------------------
+
+SMODS.Joker{
+    key = "Event",
+    loc_txt = {
+        name = "Epic Event Test 1",
+        text = {
+            "Gain {X:chips,C:white}X#2#{} Chips per",
+            "{C:attention}500k{} live {C:purple}Fortnite{} players",
+            "{C:inactive}Currently:{} {X:chips,C:white}X#1#{} {C:inactive}Chips"
+        }
+    },
+    atlas = "Jokers",
+    pos = { x = 1, y = 57 },
+    config = { extra = { x_mult_add = 1 } },
+    rarity = 2,
+    cost = 5,
+    blueprint_compat = false,
+
+    loc_vars = function(self, info_queue, card)
+        local current_xchips = 1 + ((get_players() / 500000) * card.ability.extra.x_mult_add)
+
+        return {
+            vars = {
+                string.format("%.2f", current_xchips),
+                card.ability.extra.x_mult_add
+            }
+        }
+    end,
+
+    in_pool = function(self)
+        return not not (G and G.GAME and G.GAME.is_online)
+    end,
+
+    calculate = function(self, card, context)
+        if context.setting_blind then
+            update_fortnite_players()
+        end
+
+        if context.joker_main then
+            local xchips_val = 1 + ((get_players() / 500000) * card.ability.extra.x_mult_add)
+            return { xchips = xchips_val }
+        end
+    end
+}
 ----------------------------------------------
 ------------PLAYER COUNT CODE END----------------------
 
@@ -14869,10 +14901,12 @@ end
 -- -----------------------------------------------------
 -- Hook into game start (run once per run)
 -- -----------------------------------------------------
+do
 local start_run_ref = Game.start_run
 function Game:start_run(args)
     start_run_ref(self, args)
     check_internet_connection()
+end
 end
 
 
@@ -14933,12 +14967,7 @@ SMODS.Joker{
     calculate = function(self, card, context)
         if context.joker_main and G.GAME.is_online then
             return {
-                message = localize{
-                    type = "variable",
-                    key = "a_xmult",
-                    vars = { card.ability.extra.Xmult }
-                },
-                Xmult_mod = card.ability.extra.Xmult
+                Xmult = card.ability.extra.Xmult
             }
         end
     end
@@ -15091,6 +15120,7 @@ SMODS.Joker{
     rarity = 1,
     cost = 5,
     blueprint_compat = true,
+	pools = { ["Food"] = true,},
 
     loc_vars = function(self, info_queue, card)
         return {
@@ -15106,19 +15136,27 @@ SMODS.Joker{
     end,
 
     calculate = function(self, card, context)
-        context = context or {}
-        if context.end_of_round and not context.repetition and not context.individual then
-            if #G.consumeables.cards + (G.GAME.consumeable_buffer or 0) < G.consumeables.config.card_limit then
-                if pseudorandom('Glizzy') < (G.GAME.probabilities.normal or 1) / card.ability.extra.odds then
-                    local new_card = create_card("Foodc", G.consumeables, nil, nil, nil, nil, nil, 'Brat')
-                    G.consumeables:emplace(new_card)
+		if context.end_of_round and not context.repetition and not context.individual then
+			if #G.consumeables.cards + (G.GAME.consumeable_buffer or 0) < G.consumeables.config.card_limit then
+				if pseudorandom('Glizzy') < (G.GAME.probabilities.normal or 1) / card.ability.extra.odds then
+					local new_card = create_card("Foodc", G.consumeables, nil, nil, nil, nil, nil, 'Brat')
+					G.consumeables:emplace(new_card)
 					if config.sfx ~= false then
 						play_sound("fn_glizzy")
 					end
-                end
-            end
-        end
-    end
+					return {
+						message = "GLIZZY!",
+						colour = G.C.ATTENTION
+					}
+				else
+					return {
+						message = localize('k_nope_ex'),
+						colour = G.C.SECONDARY_SET.Tarot,
+					}
+				end
+			end
+		end
+	end
 }
 
 ------------BRAT CODE END----------------------
@@ -15126,6 +15164,7 @@ SMODS.Joker{
 ------------NPC CODE BEGIN----------------------
 
 -- Save original
+do
 local add_to_deckref = Card.add_to_deck
 
 function Card.add_to_deck(self, from_debuff)
@@ -15149,8 +15188,10 @@ function Card.add_to_deck(self, from_debuff)
 
     return add_to_deckref(self, from_debuff)
 end
+end
 
 -- reset if it gets lost to restarting game
+do
 local start_run_ref = Game.start_run
 function Game:start_run(args)
     start_run_ref(self, args)
@@ -15205,6 +15246,7 @@ function Game:start_run(args)
         end
     }))
 end
+end
 
 
 
@@ -15229,7 +15271,7 @@ SMODS.Joker{
     },
 
     -- ----------------------------------
-    -- Tooltip (Zombie-style)
+    -- Tooltip 
     -- ----------------------------------
     loc_vars = function(self, info_queue, card)
         local tgt = G.GAME.current_round.npc_target
@@ -15379,10 +15421,12 @@ local function check_ninja()
 end
 
 -- Hook into Game start
+do
 local start_run_ref = Game.start_run
 function Game:start_run(args)
     start_run_ref(self, args)
     check_ninja()
+end
 end
 
 
@@ -15506,7 +15550,7 @@ SMODS.Joker{
         name = "Reboot Man",
         text = {
             "{X:mult,C:white}X#2#{} Mult for every {C:mult}death{} prevented",
-            "{C:inactive}Currently {X:mult,C:white}X#1#{}",
+            "{C:inactive}Currently:{} {X:mult,C:white}X#1#{}",
 			"Idea: {C:mult}TheMaxPanch"
         }
     },
@@ -15528,8 +15572,7 @@ SMODS.Joker{
             local count = card.ability.extra.deaths
             local xmult = 1 + add * count
             return {
-                message = localize{ type = 'variable', key = 'a_xmult', vars = { xmult } },
-                Xmult_mod = xmult,
+                Xmult = xmult,
             }
         end
     end,
@@ -15551,7 +15594,7 @@ SMODS.Joker{
         name = "Reboot Man",
         text = {
             "{X:mult,C:white}X#2#{} Mult for every {C:mult}life{} lost",
-            "{C:inactive}Currently {X:mult,C:white}X#1#{}",
+            "{C:inactive}Currently:{} {X:mult,C:white}X#1#{}",
 			"Idea: {C:mult}TheMaxPanch"
         }
     },
@@ -15573,8 +15616,7 @@ SMODS.Joker{
             local count = card.ability.extra.deaths
             local xmult = 1 + add * count
             return {
-                message = localize{ type = 'variable', key = 'a_xmult', vars = { xmult } },
-                Xmult_mod = xmult,
+                Xmult = xmult,
             }
         end
     end,
@@ -15624,8 +15666,7 @@ SMODS.Joker{
     if context.joker_main then
       if to_big(G.GAME.dollars) <= to_big(-1) then
 		return {
-          message = localize{type='variable',key='a_xmult',vars={card.ability.extra.Xmult}},
-          Xmult_mod = card.ability.extra.Xmult,
+          Xmult = card.ability.extra.Xmult,
 		}
       end
     end
@@ -15695,7 +15736,7 @@ SMODS.Joker{
         name = "Cannelloni Dragoni",
         text = {
             "{C:mult}+#1#{} Mult for every owned {C:attention}Brainrot{}", 
-            "{C:inactive}Currently {C:mult}+#2#{C:inactive} Mult",
+            "{C:inactive}Currently:{} {C:mult}+#2#{C:inactive} Mult",
             "Idea: {C:tarot}kxttyfrickfish{}",
         }
     },
@@ -15760,6 +15801,7 @@ SMODS.Joker{
 ----------------------------------------------
 ------------TRIPLE T CODE BEGIN----------------
 
+do
 local old_check_for_buy_space = G.FUNCS.check_for_buy_space
 
 G.FUNCS.check_for_buy_space = function(card)
@@ -15780,6 +15822,7 @@ G.FUNCS.check_for_buy_space = function(card)
     end
 
     return old_check_for_buy_space(card)
+end
 end
 
 
@@ -15956,6 +15999,7 @@ SMODS.Joker{
 ----------------------------------------------
 ------------SIDEKICK CODE BEGIN----------------
 
+do
 local start_run_ref = Game.start_run
 function Game:start_run(args)
     start_run_ref(self, args)
@@ -15963,6 +16007,7 @@ function Game:start_run(args)
 	
 	local obj = G.P_CENTERS.j_fn_Sidekick
 	obj.pos.x = G.GAME.SidekickArt
+end
 end
 
 SMODS.Sound({
@@ -15977,7 +16022,7 @@ SMODS.Joker{
         text = {
             "Gains {C:mult}+1{} Mult every time this Joker is obtained", 
 			"{C:inactive}(Persists across runs){}",
-            "{C:inactive}Currently {C:mult}+#2#{C:inactive} Mult",
+            "{C:inactive}Currently:{} {C:mult}+#2#{C:inactive} Mult",
         }
     },
     rarity = 1,
@@ -16100,8 +16145,7 @@ SMODS.Joker {
 
             if card.ability.extra.x_mult > 1 then
                 return {
-                    message = localize{type='variable', key='a_xmult', vars={card.ability.extra.x_mult}},
-                    Xmult_mod = card.ability.extra.x_mult
+                    Xmult = card.ability.extra.x_mult
                 }
             end
         end
@@ -16122,6 +16166,7 @@ local lastClipboard = ""
 local clipboard_timer = 0
 
 -- Hook into Game:update to track clipboard changes
+do
 local upd = Game.update
 function Game:update(dt)
     upd(self, dt)
@@ -16154,6 +16199,7 @@ function Game:update(dt)
         end
     end
 end
+end
 
 SMODS.Joker{
     key = "Clipboard",
@@ -16161,7 +16207,7 @@ SMODS.Joker{
         name = "Clipboard",
         text = {
             "{C:mult}+#1#{} Mult per {C:attention}unique{} character on clipboard",
-            "{C:inactive}Currently {C:mult}+#2#{}{C:inactive} Mult",
+            "{C:inactive}Currently:{} {C:mult}+#2#{}{C:inactive} Mult",
         }
     },
     rarity = 2,
@@ -16263,7 +16309,7 @@ SMODS.Joker{
         text = {
             "When {C:attention}blind selected{} play a round of {C:mult}Zip Zonk Bang{}",
 			"{C:attention}Score{} will be converted to {C:mult}Mult{}",
-            "{C:inactive}Currently {C:mult}#1#{}{C:inactive} Mult",
+            "{C:inactive}Currently:{} {C:mult}#1#{}{C:inactive} Mult",
         }
     },
     rarity = 2,
@@ -16330,7 +16376,7 @@ SMODS.Joker{
         text = {
             "Gain {X:mult,C:white}X#1#{} Mult when",
 			"The {C:mult}DVD logo{} hits the {C:attention}corner{}",
-            "{C:inactive}Currently {X:mult,C:white}X#2#{C:inactive} Mult",
+            "{C:inactive}Currently:{} {X:mult,C:white}X#2#{C:inactive} Mult",
 			"Idea: {C:mult}TheMaxPanch"
         }
     },
@@ -16393,7 +16439,7 @@ SMODS.Joker{
         name = "Ballerina Capuccina",
         text = {
             "Earn {C:money}$#2#{} at end of round for every owned {C:attention}Brainrot{}",
-            "{C:inactive} Currently {C:money}$#1#{}",
+            "{C:inactive} Currently:{} {C:money}$#1#{}",
 			"Idea: {C:tarot}kxttyfrickfish{}",
         }
     },
@@ -16448,6 +16494,7 @@ SMODS.Joker{
 ----------------------------------------------
 ------------TIM SWEENEY CODE BEGIN----------------
 
+do
 local original_game_update = Game.update
 function Game:update(dt)
     original_game_update(self, dt)
@@ -16482,6 +16529,7 @@ function Game:update(dt)
             end
         end
     end
+end
 end
 
 SMODS.Joker{
@@ -16690,6 +16738,7 @@ SMODS.Joker{
 --]]
 
 -- Hook into card addition to tag every new card
+do
 local grappler_add_to_deck = Card.add_to_deck
 function Card:add_to_deck(from_debuff)
 
@@ -16697,6 +16746,7 @@ function Card:add_to_deck(from_debuff)
     G.GAME.grappler_counter = (G.GAME.grappler_counter or 0) + 1
     self.ability.grappler_id = G.GAME.grappler_counter
 
+end
 end
 
 ----------------------------------------------
@@ -17124,7 +17174,7 @@ SMODS.Joker{
         name = "King Sprite",
         text = {
             "{X:mult,C:white}X#1#{} Mult for every owned {C:attention}Sprite{}", 
-            "{C:inactive}Currently {X:mult,C:white}X#2#{C:inactive} Mult",
+            "{C:inactive}Currently:{} {X:mult,C:white}X#2#{C:inactive} Mult",
             "Sprites can appear multiple times",
         }
     },
@@ -18262,6 +18312,7 @@ local function get_fortlatro_minigames()
 end
 
 -- Hook get_new_boss so all standard rerolls and round creations pull from minigames
+do
 local get_new_boss_ref = get_new_boss
 function get_new_boss()
     if is_arcade_active() then
@@ -18271,8 +18322,10 @@ function get_new_boss()
 
     return get_new_boss_ref()
 end
+end
 
 -- Hook Game:update with a flag guard to prevent event queue spam
+do
 local upd = Game.update
 function Game:update(dt)
     upd(self, dt)
@@ -18307,6 +18360,7 @@ function Game:update(dt)
             end
         end
     end
+end
 end
 
 if not ((SMODS.Mods["Multiplayer"] or {}).can_load) then
@@ -18448,6 +18502,7 @@ local function PackPeek_restore(target, snapshot)
     for k, v in pairs(snapshot) do target[k] = v end
 end
 
+do
 local PackPeek_hoverRef = Card.hover
 function Card:hover()
     PackPeek_hoverRef(self)
@@ -18637,7 +18692,9 @@ function Card:hover()
         }
     end
 end
+end
 
+do
 local PackPeek_stopHoverRef = Card.stop_hover
 function Card:stop_hover()
     -- only close the box if we're leaving the pack that owns it
@@ -18645,6 +18702,7 @@ function Card:stop_hover()
         PackPeek_clearBox()
     end
     PackPeek_stopHoverRef(self)
+end
 end
 
 ----------------------------------------------
@@ -18654,6 +18712,7 @@ end
 ------------PUMPKIN LAUNCHER CODE BEGIN----------------
 
 
+do
 local start_dissolve_original = Card.start_dissolve
 
 function Card:start_dissolve(...)
@@ -18674,7 +18733,9 @@ function Card:start_dissolve(...)
 
     return start_dissolve_original(self, ...)
 end
+end
 
+do
 local shatter_original = Card.shatter
 
 function Card:shatter(...)
@@ -18683,6 +18744,7 @@ function Card:shatter(...)
     end
 
     return shatter_original(self, ...)
+end
 end
 
 SMODS.Sound({
@@ -18707,10 +18769,9 @@ SMODS.Joker{
     cost = 6,
     unlocked = true,
     discovered = false,
-    eternal_compat = false,
-    blueprint_compat = false,
-    perishable_compat = false,
-    pools = { ["Sprite"] = true },
+    eternal_compat = true,
+    blueprint_compat = true,
+    perishable_compat = true,
 
     config = {
         extra = {
@@ -18761,6 +18822,1462 @@ SMODS.Joker{
 
 ----------------------------------------------
 ------------PUMPKIN LAUNCHER CODE END----------------
+
+----------------------------------------------
+------------SLENDERMAN CODE BEGIN----------------
+
+Fortlatro.slender = Fortlatro.slender or {}
+Fortlatro.slender.display = Fortlatro.slender.display or 0
+
+Fortlatro.slender.EASE_RATE = 1.5
+Fortlatro.slender.FALLOFF = 0.88
+
+-- glitch tuning
+Fortlatro.slender.GLITCH_BASE_MIN = 0.08
+Fortlatro.slender.GLITCH_BASE_MAX = 0.03
+Fortlatro.slender.GLITCH_BURST = 0.025
+Fortlatro.slender.GLITCH_CAP = 0.055
+
+Fortlatro.slender.glitch = nil
+
+Fortlatro.slender.start_glitch = function(duration, on_done)
+    if Fortlatro.slender.glitch then return end -- ignore re-triggers
+    Fortlatro.slender.glitch = { t = 0, duration = duration or 3, burst = 0, on_done = on_done }
+end
+
+Fortlatro.slender.get_hands = function()
+    local total = 0
+    if G and G.jokers and G.jokers.cards then
+        for _, j in ipairs(G.jokers.cards) do
+            if j.config and j.config.center and j.config.center.key == "j_fn_Slenderman" then
+                total = total + (j.ability.extra.hands or 0)
+            end
+        end
+    end
+    return total
+end
+
+Fortlatro.slender.get_strength = function()
+    return 1 - Fortlatro.slender.FALLOFF ^ Fortlatro.slender.get_hands()
+end
+
+Fortlatro.slender.update_ref = Fortlatro.slender.update_ref or Game.update
+function Game:update(dt)
+    Fortlatro.slender.update_ref(self, dt)
+    local s = Fortlatro.slender
+
+    if s.glitch then
+        local g = s.glitch
+        g.t = g.t + dt
+        local progress = math.min(1, g.t / g.duration)
+
+        -- low base that creeps up slowly
+        local base = s.GLITCH_BASE_MIN + (s.GLITCH_BASE_MAX - s.GLITCH_BASE_MIN) * progress
+
+        -- occasional spikes that decay quickly (the "glitch" moments)
+        g.burst = (g.burst or 0) * math.max(0, 1 - dt * 8)
+        if math.random() < dt * 5 then
+            g.burst = s.GLITCH_BURST * (0.5 + 0.5 * progress)
+        end
+
+        s.display = math.max(0, math.min(s.GLITCH_CAP, base + g.burst))
+
+        -- gentle shake that only kicks in during bursts
+        if G.ROOM then
+            G.ROOM.jiggle = math.max(G.ROOM.jiggle or 0, g.burst * 6)
+        end
+
+        if g.t >= g.duration then
+            local on_done = g.on_done
+            s.glitch = nil
+            if on_done then on_done() end
+        end
+        return -- skip normal easing while glitching
+    end
+
+    s.display = s.display + (s.get_strength() - s.display) * math.min(1, s.EASE_RATE * dt)
+    if math.abs(s.get_strength() - s.display) < 0.0005 then s.display = s.get_strength() end
+end
+
+SMODS.ScreenShader({
+    key = 'slenderman',
+    path = 'slenderman.fs',
+    order = 1100,
+    should_apply = function(self)
+        return Fortlatro.slender.display > 0.001
+    end,
+    send_vars = function(self)
+        return {
+            slender_strength = Fortlatro.slender.display,
+            slender_time = (G.TIMERS and G.TIMERS.REAL) or 0,
+        }
+    end,
+})
+
+SMODS.Joker({
+    key = "Slenderman",
+    loc_txt = {
+        name = "Slenderman",
+        text = {
+            "Gains {X:mult,C:white}X#2#{} Mult per hand played",
+            "{C:inactive}Currently:{} {X:mult,C:white}X#1#{C:inactive} Mult",
+            "{C:red}He gets closer every hand...{}",
+        },
+    },
+    atlas = "Jokers",
+    pos = { x = 0, y = 76 },
+    rarity = 3,
+    cost = 8,
+    blueprint_compat = true,
+    eternal_compat = true,
+    config = { extra = { xmult = 1, gain = 2, hands = 0 } },
+
+    loc_vars = function(self, info_queue, card)
+        info_queue[#info_queue+1] = {key = 'fn_Fortnitemares', set = 'Other', vars = { "Fortnitemares" }}
+        return { vars = { card.ability.extra.xmult, card.ability.extra.gain } }
+    end,
+
+    --only here for fortnitemares
+    in_pool = function(self)
+        local now = os.date("*t")
+        if now.month == 10 then
+            return true
+        end
+        return false
+    end,
+
+    calculate = function(self, card, context)
+        if context.before and context.cardarea == G.jokers and not context.blueprint then
+            card.ability.extra.hands = card.ability.extra.hands + 1
+            card.ability.extra.xmult = card.ability.extra.xmult + card.ability.extra.gain
+            return {
+                message = localize('k_upgrade_ex'),
+                colour = G.C.MULT,
+            }
+        end
+
+        if context.joker_main then
+            return {
+                xmult = card.ability.extra.xmult,
+            }
+        end
+    end,
+})
+
+----------------------------------------------
+------------SLENDERMAN CODE END----------------
+
+----------------------------------------------
+------------JIMOTHY CODE BEGIN----------------
+
+Fortlatro.garbage_can = {
+    jokers = {
+        "j_fn_Racing",
+        "j_fn_Vbucks",
+        "j_fn_DurrBurger",
+        "j_fn_DB",
+        "j_fn_Jar",
+        "j_fn_NickEh30",
+        "j_fn_CS2",
+        "j_fn_TV",
+        "j_fn_Nukacola",
+    },
+    vouchers = {
+        "v_fn_Dumpster",
+        "v_fn_Dumpster2",
+        "v_fn_Talk",
+        "v_fn_Talk2uh",
+    },
+    ltm_cards = {
+        "c_fn_LTMPizzaParty",
+        "c_fn_LTMBerry",
+        "c_fn_LTMFTC",
+        "c_fn_LTMKey",
+    },
+}
+
+local has_deltalatro = (SMODS.Mods["Deltalatro"] or {}).can_load
+
+if has_deltalatro then
+    table.insert(Fortlatro.garbage_can.jokers, "j_delta_Spamton")
+    table.insert(Fortlatro.garbage_can.jokers, "j_delta_rouxls")
+end
+
+SMODS.Joker({
+    key = "Jimothy",
+
+    loc_txt = {
+        name = "Jimothy",
+        text = {
+            "When a {C:attention}Booster Pack{} is opened",
+            "{C:green}#1# in #2#{} chance to create",
+            "something from the {C:attention}Garbage Can{}",
+            "{C:inactive}(No need to have room){}",
+        }
+    },
+
+    atlas = "Jokers",
+    pos = {x = 2, y = 76},
+    rarity = 2,
+    cost = 6,
+    unlocked = true,
+    discovered = false,
+    blueprint_compat = false,
+    eternal_compat = true,
+    perishable_compat = true,
+    pools = { ["Sprite"] = true },
+
+    config = {
+        extra = {
+            odds = 3
+        }
+    },
+
+    loc_vars = function(self, info_queue, card)
+        return {
+            vars = {
+                G.GAME.probabilities.normal,
+                card.ability.extra.odds
+            }
+        }
+    end,
+
+    calculate = function(self, card, context)
+        if not context.open_booster or context.blueprint then
+            return
+        end
+
+        if pseudorandom("jimothy") >= G.GAME.probabilities.normal / card.ability.extra.odds then
+            return {
+                message = localize('k_nope_ex'),
+                colour = G.C.SECONDARY_SET.Tarot,
+                card = card
+            }
+        end
+
+        local pool = {}
+
+        for _, key in ipairs(Fortlatro.garbage_can.jokers) do
+            table.insert(pool, {
+                set = "Joker",
+                key = key
+            })
+        end
+
+        for _, key in ipairs(Fortlatro.garbage_can.vouchers) do
+            local center = G.P_CENTERS[key]
+            local ok = center and not (G.GAME.used_vouchers and G.GAME.used_vouchers[key])
+
+            -- Tier 2 vouchers need their base voucher first
+            if ok and center.requires then
+                for _, req in ipairs(center.requires) do
+                    if not (G.GAME.used_vouchers and G.GAME.used_vouchers[req]) then
+                        ok = false
+                    end
+                end
+            end
+
+            if ok then
+                table.insert(pool, {
+                    set = "Voucher",
+                    key = key
+                })
+            end
+        end
+
+        for _, key in ipairs(Fortlatro.garbage_can.ltm_cards) do
+            table.insert(pool, {
+                set = "LTMConsumableType",
+                key = key
+            })
+        end
+
+        if #pool == 0 then
+            return
+        end
+
+        local item = pseudorandom_element(
+            pool,
+            pseudoseed("jimothy_pool")
+        )
+
+        G.E_MANAGER:add_event(Event({
+            trigger = "after",
+            delay = 0.1,
+
+            func = function()
+                if item.set == "Joker" then
+                    local new_card = create_card(
+                        "Joker",
+                        G.jokers,
+                        nil,
+                        nil,
+                        nil,
+                        nil,
+                        item.key
+                    )
+
+                    if new_card then
+                        new_card:add_to_deck()
+                        G.jokers:emplace(new_card)
+                    end
+
+                elseif item.set == "Voucher" then
+                    G.E_MANAGER:add_event(Event({
+                        trigger = "after",
+                        delay = 0.1,
+                        blocking = false,
+                        blockable = false,
+
+                        func = function()
+                            -- Wait until the Booster Pack has closed
+                            if G.STATE == G.STATES.TAROT_PACK
+                            or G.STATE == G.STATES.PLANET_PACK
+                            or G.STATE == G.STATES.SPECTRAL_PACK
+                            or G.STATE == G.STATES.STANDARD_PACK
+                            or G.STATE == G.STATES.BUFFOON_PACK then
+                                return false
+                            end
+
+                            local center = G.P_CENTERS[item.key]
+
+                            if center then
+                                local v = Card(
+                                    G.play.T.x + G.play.T.w / 2 - G.CARD_W * 1.27 / 2,
+                                    G.play.T.y + G.play.T.h / 2 - G.CARD_H * 1.27 / 2,
+                                    G.CARD_W * 1.27,
+                                    G.CARD_H * 1.27,
+                                    G.P_CARDS.empty,
+                                    center,
+                                    {
+                                        bypass_discovery_center = true,
+                                        bypass_discovery_ui = true
+                                    }
+                                )
+
+                                v.cost = 0
+                                v.from_tag = true
+                                v:start_materialize()
+
+                                G.FUNCS.use_card({
+                                    config = {
+                                        ref_table = v
+                                    }
+                                })
+                            end
+
+                            return true
+                        end
+                    }))
+
+                elseif item.set == "LTMConsumableType" then
+                    local new_card = create_card(
+                        "LTMConsumableType",
+                        G.consumeables,
+                        nil,
+                        nil,
+                        nil,
+                        nil,
+                        item.key
+                    )
+
+                    if new_card then
+                        new_card:add_to_deck()
+                        G.consumeables:emplace(new_card)
+                    end
+                end
+
+                return true
+            end
+        }))
+
+        if has_deltalatro then
+            return {
+                message = "GOD DAMN GARBAGE CAN!",
+                card = card
+            }
+        end
+    end
+})
+
+----------------------------------------------
+------------JIMOTHY CODE END----------------
+
+----------------------------------------------
+------------CROWN SPRITE CODE BEGIN----------------
+
+local win_game_ref = win_game
+function win_game(...)
+    if G.jokers and G.jokers.cards then
+		for i = 1, #G.jokers.cards do
+			local j = G.jokers.cards[i]
+                    
+            if j.config.center and j.config.center.key == 'j_fn_CrownSprite' then
+				config.crownsprite = (config.crownsprite or 0) + 1
+                SMODS.save_all_config()
+            end
+		end
+	end
+    return win_game_ref(...)
+end
+
+SMODS.Joker{
+    key = "CrownSprite",
+    loc_txt = {
+        name = "Crown Sprite",
+        text = {
+            "Gains {X:mult,C:white}X#1#{} Mult per",
+			"{C:attention}win{} while {C:attention}holding{} this Joker",
+            "{C:inactive}Currently: {X:mult,C:white}X#2#{C:inactive} Mult",
+        }
+    },
+    rarity = 3,
+    atlas = "Jokers",
+    pos = { x = 3, y = 76 },
+    cost = 10,
+    blueprint_compat = true,
+    discovered = false,
+    pools = { ["Sprite"] = true },
+    
+    config = {
+        extra = {
+            xmult = 1,
+            xmultadd = 1,
+        },
+    },
+
+    loc_vars = function(self, info_queue, card)
+        return {
+            vars = {
+                card.ability.extra.xmultadd,
+                card.ability.extra.xmult,
+            }
+        }
+    end,
+    
+    update = function(self, card)
+        card.ability.extra.xmult = 1 + ( config.crownsprite * card.ability.extra.xmultadd )
+    end,
+
+    calculate = function(self, card, context)
+        if context.joker_main then
+            return { xmult = card.ability.extra.xmult }
+        end
+    end,
+}
+
+----------------------------------------------
+------------CROWN SPRITE CODE END----------------
+
+----------------------------------------------
+------------PUNCHCARD CODE BEGIN----------------
+
+-- Fortlatro achievement counter
+function Fortlatro_achievement_count()
+    local earned, total = 0, 0
+    if not (G and G.ACHIEVEMENTS and G.SETTINGS and G.SETTINGS.ACHIEVEMENTS_EARNED) then
+        return 0, 0
+    end
+    for key, ach in pairs(G.ACHIEVEMENTS) do
+        if (ach.mod and ach.mod.id == Fortlatro.id) or (type(key) == "string" and key:find("^ach_fn_")) then
+            total = total + 1
+            if G.SETTINGS.ACHIEVEMENTS_EARNED[key] then
+                earned = earned + 1
+            end
+        end
+    end
+    return earned, total
+end
+
+SMODS.Atlas({
+    key = "Punchcard",
+    path = "punchcard.png",
+    px = 170,
+    py = 97.5,
+})
+
+SMODS.Joker{
+    key = "Punchcard",
+    config = { 
+        extra = { 
+            xmultadd = 0.50 
+        } 
+    },
+    loc_txt = {
+        name = "Punchcard",
+        text = {
+            "Gain {X:mult,C:white}X#4#{} Mult per {C:purple}Fortlatro{} {C:attention}Achievement{} earned",
+            "{C:inactive}Currently: {X:mult,C:white}X#1#{} {C:inactive}Mult | #2#/#3#"
+        }
+    },
+    rarity = 3,
+    cost = 8,
+    atlas = "Punchcard",
+    pos = { x = 0, y = 0 }, 
+    pixel_size = { w = 170, h = 97.5 },
+    display_size = { w = 170 * 0.8, h = 97.5 * 0.8 },
+	blueprint_compat = true,
+
+    loc_vars = function(self, info_queue, card)
+        local earned, total = Fortlatro_achievement_count()
+        local current_mult = 1 + (earned * card.ability.extra.xmultadd)
+        return { 
+            vars = { 
+                current_mult, 
+                earned, 
+                total, 
+                card.ability.extra.xmultadd 
+            } 
+        }
+    end,
+    
+    calculate = function(self, card, context)
+        if context.joker_main then
+            local earned, _ = Fortlatro_achievement_count()
+            local current_mult = 1 + (earned * card.ability.extra.xmultadd)
+            return { 
+                xmult = current_mult 
+            }
+        end
+    end
+}
+
+----------------------------------------------
+------------PUNCHCARD CODE END----------------
+
+----------------------------------------------
+------------MORGANA SPRITE CODE BEGIN----------------
+
+SMODS.Sound({
+	key = "morgana",
+	path = "morgana.ogg",
+})
+
+SMODS.Sound({
+	key = "morgana2",
+	path = "morgana2.ogg",
+})
+
+SMODS.Joker{
+    key = "MorganaSprite",
+    config = { 
+        extra = { 
+            add = 1 
+        } 
+    },
+    loc_txt = {
+        name = "Morgana Sprite",
+        text = {
+            "{C:attention}+#1#{} to all {C:attention}consumables{} values",
+        }
+    },
+    rarity = 2,
+    cost = 6,
+    atlas = "Jokers",
+    pos = { x = 4, y = 76 }, 
+    blueprint_compat = false,
+    pools = { ["Sprite"] = true, ["Cat"] = true, },
+
+    loc_vars = function(self, info_queue, card)
+        return { 
+            vars = { 
+                card.ability.extra.add 
+            } 
+        }
+    end,
+    
+    add_to_deck = function(self, card, from_debuff)
+		play_sound("fn_morgana")
+        if not from_debuff then
+            G.E_MANAGER:add_event(Event({
+                trigger = 'after',
+                delay = 0.4,
+                func = function()
+                    card_eval_status_text(card, 'extra', nil, nil, nil, {
+                        message = "Looking cool, Joker!",
+                        colour = G.C.ATTENTION,
+                    })
+                    return true
+                end
+            }))
+        end
+    end,
+
+    remove_from_deck = function(self, card, from_debuff)
+        local total = 0
+        if G.jokers then
+            for _, joker in ipairs(G.jokers.cards) do
+                if joker ~= card and joker.config.center.key == self.key and not joker.debuff then
+                    total = total + joker.ability.extra.add
+                end
+            end
+        end
+
+        local areas = { G.consumeables, G.shop_jokers, G.pack_cards }
+        for i = 1, 3 do
+            local area = areas[i]
+            if area and area.cards then
+                for _, target in ipairs(area.cards) do
+                    if target.ability and target.ability.consumeable and target.ability.morgana_buffed then
+                        local diff = total - target.ability.morgana_buffed
+
+                        if diff ~= 0 then
+                            if type(target.ability.extra) == "table" then
+                                for key, value in pairs(target.ability.extra) do
+                                    if type(value) == "number" then
+                                        target.ability.extra[key] = value + diff
+                                    end
+                                end
+                            elseif type(target.ability.extra) == "number" then
+                                target.ability.extra = target.ability.extra + diff
+                            end
+
+                            for key, value in pairs(target.ability.consumeable) do
+                                if type(value) == "number" and key ~= "id" then
+                                    target.ability.consumeable[key] = value + diff
+                                end
+                            end
+
+                            if type(target.ability.max_highlighted) == "number" then
+                                target.ability.max_highlighted = target.ability.max_highlighted + diff
+                            end
+
+                            if total ~= 0 then
+                                target.ability.morgana_buffed = total
+                            else
+                                target.ability.morgana_buffed = nil
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end,
+
+    update = function(self, card, dt)
+        if card.area == G.jokers then
+            -- total of every active Morgana
+            local total = 0
+            for _, joker in ipairs(G.jokers.cards) do
+                if joker.config.center.key == self.key and not joker.debuff then
+                    total = total + joker.ability.extra.add
+                end
+            end
+
+            local areas = { G.consumeables, G.shop_jokers, G.pack_cards }
+            for i = 1, 3 do
+                local area = areas[i]
+                if area and area.cards then
+                    for _, target in ipairs(area.cards) do
+                        if target.ability and target.ability.consumeable then
+                            local diff = total - (target.ability.morgana_buffed or 0)
+
+                            if diff ~= 0 then
+                                -- first buff only: copy so the shared center config isn't buffed too
+                                if not target.ability.morgana_buffed then
+                                    target.ability.consumeable = copy_table(target.ability.consumeable)
+                                end
+
+                                if type(target.ability.extra) == "table" then
+                                    for key, value in pairs(target.ability.extra) do
+                                        if type(value) == "number" then
+                                            target.ability.extra[key] = value + diff
+                                        end
+                                    end
+                                elseif type(target.ability.extra) == "number" then
+                                    target.ability.extra = target.ability.extra + diff
+                                end
+
+                                for key, value in pairs(target.ability.consumeable) do
+                                    if type(value) == "number" and key ~= "id" then
+                                        target.ability.consumeable[key] = value + diff
+                                    end
+                                end
+
+                                if type(target.ability.max_highlighted) == "number" then
+                                    target.ability.max_highlighted = target.ability.max_highlighted + diff
+                                end
+
+                                if total ~= 0 then
+                                    target.ability.morgana_buffed = total
+                                else
+                                    target.ability.morgana_buffed = nil
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end,
+    
+    calculate = function(self, card, context)
+        if context.using_consumeable then
+            return {
+                message = "It's almost scary how good I am!",
+                sound = 'fn_morgana2',
+            }
+        end
+    end,
+}
+----------------------------------------------
+------------MORGANA SPRITE CODE END----------------
+
+
+----------------------------------------------
+------------TETO CODE BEGIN----------------
+
+SMODS.Sound({
+    key = "teto",
+    path = "teto.ogg",
+})
+SMODS.Sound({
+    key = "teto2",
+    path = "teto2.ogg",
+})
+SMODS.Sound({
+    key = "tetodie",
+    path = "tetodie.ogg",
+})
+
+do
+    local old_insert = SMODS.insert_repetitions
+
+    local teto_messages = {
+        {
+            message = "Baby, I don't know when I'm supposed to stop",
+            sound = "fn_teto",
+        },
+        {
+            message = "Can you tell me if you think that I should stop",
+            sound = "fn_teto2",
+        },
+    }
+
+    local teto_max_extra_per_retrigger = 10
+
+    SMODS.insert_repetitions = function(repeat_table, value, source, tag)
+        local count_before = #repeat_table
+
+        local result = old_insert(repeat_table, value, source, tag)
+
+        local teto_cards = SMODS.find_card('j_fn_Teto')
+        if not teto_cards or #teto_cards == 0 then
+            return result
+        end
+
+        local teto_card = teto_cards[1]
+
+        local queue = {}
+        for index = count_before + 1, #repeat_table do
+            queue[#queue + 1] = repeat_table[index]
+        end
+
+        local extra_count = 0
+        local queue_index = 1
+
+        -- Process retriggers, including Teto's own retriggers
+        while queue_index <= #queue
+            and extra_count < teto_max_extra_per_retrigger do
+
+            local entry = queue[queue_index]
+            queue_index = queue_index + 1
+
+            -- 50% chance to retrigger again
+            if pseudorandom('teto_retrigger') < 0.5 then
+                extra_count = extra_count + 1
+
+                local picked_message = teto_messages[math.random(#teto_messages)]
+				
+				if config.sfx ~= false then
+					card_eval_status_text(teto_card, 'extra', nil, nil, nil, {
+						message = picked_message.message,
+						sound = picked_message.sound,
+						colour = G.C.RED,
+					})
+				else
+					card_eval_status_text(teto_card, 'extra', nil, nil, nil, {
+						message = picked_message.message,
+						colour = G.C.RED,
+					})
+				end
+
+                local extra_entry = {}
+                for key, entry_value in pairs(entry) do
+                    extra_entry[key] = entry_value
+                end
+
+                repeat_table[#repeat_table + 1] = extra_entry
+
+                -- Allow the new retrigger to trigger Teto again
+                queue[#queue + 1] = extra_entry
+            end
+        end
+
+        return result
+    end
+end
+
+SMODS.Joker({
+    key = "Teto",
+    loc_txt = {
+        name = "Kasane Teto",
+        text = {
+            "Every {C:attention}retrigger{} has a {C:green}50%{} chance",
+            "to {C:attention}retrigger{} again",
+        },
+    },
+    atlas = "Jokers",
+    pos = { x = 0, y = 78 },
+    rarity = 3,
+    cost = 10,
+    blueprint_compat = true,
+    eternal_compat = true,
+	
+	remove_from_deck = function(self, card)
+        if config.sfx ~= false then
+            play_sound("fn_tetodie") 
+        end
+    end,
+})
+
+----------------------------------------------
+------------TETO CODE END----------------
+
+----------------------------------------------
+------------SGT WINTER CODE BEGIN----------------
+
+SMODS.Joker{
+    key = "TacticalSanta",
+    config = {
+        extra = {
+            gain = 0.25
+        }
+    },
+    loc_txt = {
+        name = "Sgt. Winter",
+        text = {
+            "Held {C:purple}Xp Boost{} cards permanently gain {X:mult,C:white}+X#1#{}",
+			"When {C:attention}held in hand{} during {C:attention}scoring{}",
+        }
+    },
+    rarity = 3,
+    cost = 8,
+    atlas = "Jokers",
+    pos = { x = 2, y = 78 }, 
+    blueprint_compat = true,
+
+    loc_vars = function(self, info_queue, card)
+		info_queue[#info_queue+1] = {key = 'fn_Frostnite', set = 'Other', vars = { "Frostnite" }}
+        return {
+            vars = {
+                card.ability.extra.gain
+            }
+        }
+    end,
+	
+	in_pool = function(self)
+		local now = os.date("*t")
+		if now.month ~= 12 then
+			return false
+		end
+
+		for _, playing_card in ipairs(G.playing_cards or {}) do
+			if SMODS.has_enhancement(playing_card, "m_fn_Xp") then
+				return true
+			end
+		end
+
+		return false
+	end,
+
+    calculate = function(self, card, context)
+        if context.individual and context.cardarea == G.hand and not context.end_of_round and not context.blueprint and SMODS.has_enhancement(context.other_card, "m_fn_Xp") and not context.other_card.debuff then
+            
+			context.other_card.ability.extra.level_up = context.other_card.ability.extra.level_up + card.ability.extra.gain
+
+            return {
+                message = "Upgrade!",
+                colour = G.C.PURPLE,
+                message_card = context.other_card,
+            }
+        end
+    end,
+}
+
+----------------------------------------------
+------------SGT WINTER CODE END----------------
+
+----------------------------------------------
+------------ELF ON THE SHELF CODE BEGIN----------------
+
+local ELF_KEY = "j_fn_ElfOnTheShelf"
+local ELF_HEIGHT = 0.09
+local ELF_ALPHA = 1
+local ELF_TELEPORT_SECONDS = 0
+
+local elf_quad
+
+local function get_elf_art(card)
+    local atlas = card.children.center.atlas
+    local pos = card.children.center.sprite_pos
+    elf_quad = elf_quad or love.graphics.newQuad(0, 0, 1, 1, 1, 1)
+    elf_quad:setViewport(pos.x * atlas.px, pos.y * atlas.py,
+        atlas.px, atlas.py, atlas.image:getDimensions())
+    return atlas.image, elf_quad, atlas.px, atlas.py
+end
+
+local function near_edge()
+    local d = love.math.random() ^ 2 * 0.08
+    return love.math.random() < 0.5 and d or 1 - d
+end
+
+local function pick_spot()
+    local roll = love.math.random()
+    if roll < 0.65 then
+        return near_edge(), near_edge()
+    elseif roll < 0.9 then
+        if love.math.random() < 0.5 then
+            return near_edge(), love.math.random()
+        end
+        return love.math.random(), near_edge()
+    end
+    return love.math.random(), love.math.random()
+end
+
+local function hide_elf(card)
+    card.ability.extra.hidden = true
+    card.ability.extra.found = false
+    card.ability.extra.teleport_timer = 0
+    card.ability.extra.hide_x, card.ability.extra.hide_y = pick_spot()
+    card.ability.extra.angle = love.math.random() * math.pi * 2
+    card.ability.extra.size_mod = 0.75 + love.math.random() * 0.4
+    card.ability.extra.flip = love.math.random() < 0.5 and -1 or 1
+end
+
+local function elf_transform(card)
+    local _, _, art_w, art_h = get_elf_art(card)
+    local w, h = love.graphics.getDimensions()
+    local scale = h * ELF_HEIGHT * card.ability.extra.size_mod / art_h
+    local half_w = art_w * scale / 2
+    local half_h = art_h * scale / 2
+    local margin = half_w
+    local x = margin + card.ability.extra.hide_x * (w - margin * 2)
+    local y = margin + card.ability.extra.hide_y * (h - margin * 2)
+    return x, y, scale, half_w, half_h
+end
+
+local function visible_elves()
+    if not G.STAGE or G.STAGE ~= G.STAGES.RUN then return {} end
+    if G.SETTINGS.paused or G.OVERLAY_MENU then return {} end
+    if G.FIND_GAME and G.FIND_GAME.active then return {} end
+
+    local elves = {}
+    for _, card in ipairs(G.jokers and G.jokers.cards or {}) do
+        if card.config.center.key == ELF_KEY and card.ability.extra.hidden and not card.debuff then
+            elves[#elves + 1] = card
+        end
+    end
+    return elves
+end
+
+local old_update = love.update or function() end
+function love.update(dt)
+    old_update(dt)
+
+    for _, card in ipairs(G.jokers and G.jokers.cards or {}) do
+        if card.config.center.key == ELF_KEY then
+            card.states.visible = not card.ability.extra.hidden or card.debuff
+        end
+    end
+
+    if ELF_TELEPORT_SECONDS <= 0 then return end
+
+    for _, card in ipairs(visible_elves()) do
+        card.ability.extra.teleport_timer = card.ability.extra.teleport_timer + dt
+        if card.ability.extra.teleport_timer >= ELF_TELEPORT_SECONDS then
+            hide_elf(card)
+        end
+    end
+end
+
+local function draw_elves()
+    local elves = visible_elves()
+    if #elves == 0 then return end
+
+    love.graphics.push("all")
+    love.graphics.origin()
+    love.graphics.scale(G.CANV_SCALE or 1)
+    love.graphics.setScissor()
+    love.graphics.setShader()
+    love.graphics.setColor(1, 1, 1, ELF_ALPHA)
+    for _, card in ipairs(elves) do
+        local image, quad = get_elf_art(card)
+        local _, _, art_w, art_h = quad:getViewport()
+        local x, y, scale = elf_transform(card)
+        love.graphics.draw(image, quad, x, y, card.ability.extra.angle,
+            scale * card.ability.extra.flip, scale,
+            art_w / 2, art_h / 2)
+    end
+    love.graphics.pop()
+end
+
+local old_area_draw = CardArea.draw
+function CardArea:draw(...)
+    if self == G.consumeables then
+        draw_elves()
+    end
+    return old_area_draw(self, ...)
+end
+
+local old_mouse = love.mousepressed or function() end
+function love.mousepressed(mx, my, button, ...)
+    if button == 1 then
+        local elves = visible_elves()
+        for i = #elves, 1, -1 do
+            local card = elves[i]
+            local x, y, _, half_w, half_h = elf_transform(card)
+
+            local dx, dy = mx - x, my - y
+            local c = math.cos(-card.ability.extra.angle)
+            local s = math.sin(-card.ability.extra.angle)
+            local lx, ly = dx * c - dy * s, dx * s + dy * c
+
+            if math.abs(lx) <= half_w and math.abs(ly) <= half_h then
+                card.ability.extra.hidden = false
+                card.ability.extra.found = true
+                card.ability.extra.mult = card.ability.extra.mult + card.ability.extra.multadd
+                card:juice_up(0.8, 0.5)
+                play_sound("tarot1")
+                card_eval_status_text(card, "extra", nil, nil, nil, {message = localize('k_upgrade_ex') })
+                return
+            end
+        end
+    end
+    return old_mouse(mx, my, button, ...)
+end
+
+SMODS.Joker {
+    key = "ElfOnTheShelf",
+    config = {
+        extra = {
+            mult = 0,
+            multadd = 4,
+            hidden = false,
+            found = false,
+            teleport_timer = 0,
+            hide_x = 0,
+            hide_y = 0,
+            angle = 0,
+            size_mod = 1,
+            flip = 1
+        }
+    },
+
+    loc_txt = {
+        name = "Elf On The Shelf",
+        text = {
+            "Hides at the {C:attention}start of round{}",
+            "If found gains {C:mult}+#2#{} Mult",
+            "{C:inactive}Currently:{} {C:mult}+#1#{} {C:inactive}Mult{}",
+        }
+    },
+
+    rarity = 2,
+    cost = 6,
+    atlas = "Jokers",
+    pos = { x = 3, y = 78 },
+
+    blueprint_compat = false,
+
+    loc_vars = function(self, info_queue, card)
+		info_queue[#info_queue+1] = {key = 'fn_Frostnite', set = 'Other', vars = { "Frostnite" }}
+        return {
+            vars = {
+                card.ability.extra.mult,
+                card.ability.extra.multadd,
+            }
+        }
+    end,
+
+    in_pool = function(self)
+        return os.date("*t").month == 12
+    end,
+
+    calculate = function(self, card, context)
+        if context.setting_blind and not context.blueprint then
+            hide_elf(card)
+        end
+
+        if context.joker_main and card.ability.extra.found then
+            return {
+                mult = card.ability.extra.mult
+            }
+        end
+
+        if context.end_of_round and context.main_eval and not context.blueprint then
+            card.ability.extra.hidden = false
+            card.ability.extra.found = false
+        end
+    end
+}
+
+----------------------------------------------
+------------ELF ON THE SHELF CODE END----------------
+
+----------------------------------------------
+------------WINTERFEST PRESENTS CODE BEGIN----------------
+
+local function wrong_card(original)
+    local original_set = original.ability.set
+    if original_set == "Default" or original_set == "Enhanced" then
+        original_set = "Playing Card"
+    end
+
+    local all_sets = { "Joker", "Playing Card" }
+    for set in pairs(SMODS.ConsumableTypes) do
+        all_sets[#all_sets + 1] = set
+    end
+    table.sort(all_sets)
+
+    local sets = {}
+    for _, set in ipairs(all_sets) do
+        if set ~= original_set then
+            sets[#sets + 1] = set
+        end
+    end
+
+    local new_card = SMODS.create_card {
+        set = pseudorandom_element(sets, pseudoseed("fn_gift_set")),
+        area = G.pack_cards,
+        skip_materialize = true,
+        key_append = "fn_gift"
+    }
+    new_card.T.x, new_card.T.y = original.T.x, original.T.y
+    new_card:start_materialize({ G.C.WHITE, G.C.WHITE }, nil, 1.5 * G.SETTINGS.GAMESPEED)
+    original:remove()
+    return new_card
+end
+
+local old_emplace = CardArea.emplace
+function CardArea:emplace(card, ...)
+    if self == G.pack_cards and G.GAME.fn_gift then
+        G.GAME.fn_gift.count = G.GAME.fn_gift.count + 1
+        if G.GAME.fn_gift.count == G.GAME.fn_gift.slot then
+            G.GAME.fn_gift = nil
+            card = wrong_card(card)
+        end
+    end
+    return old_emplace(self, card, ...)
+end
+
+SMODS.Joker {
+    key = "WinterfestPresents",
+    config = {
+        extra = {
+            odds = 3
+        }
+    },
+
+    loc_txt = {
+        name = "Winterfest Presents",
+        text = {
+            "{C:green}#1# in #2#{} chance for opened",
+            "{C:attention}Booster Packs{} to contain",
+            "the {C:attention}wrong{} kind of card"
+        }
+    },
+
+    rarity = 2,
+    cost = 6,
+    atlas = "Jokers",
+    pos = { x = 4, y = 78 },
+
+    blueprint_compat = false,
+
+    loc_vars = function(self, info_queue, card)
+		info_queue[#info_queue+1] = {key = 'fn_Frostnite', set = 'Other', vars = { "Frostnite" }}
+        local numerator, denominator = SMODS.get_probability_vars(card, 1, card.ability.extra.odds, "fn_gift")
+        return { vars = { numerator, denominator } }
+    end,
+
+    in_pool = function(self)
+        return os.date("*t").month == 12
+    end,
+
+    calculate = function(self, card, context)
+        if context.open_booster and not context.blueprint then
+            if SMODS.pseudorandom_probability(card, "fn_gift", 1, card.ability.extra.odds) then
+                local size = context.card.ability.extra
+                G.GAME.fn_gift = {
+                    slot = pseudorandom("fn_gift_slot", 1, size),
+                    count = 0
+                }
+                return { message = "Surprise!" }
+			else
+				return {
+					message = localize('k_nope_ex'),
+					colour = G.C.SECONDARY_SET.Tarot,
+				}
+            end
+        end
+
+        if context.ending_booster then
+            G.GAME.fn_gift = nil
+        end
+    end
+}
+
+----------------------------------------------
+------------WINTERFEST PRESENTS CODE END----------------
+
+
+local function delay_selected_offers()
+    local offers = {}
+
+    for _, area in ipairs({
+        G.shop_jokers,
+        G.shop_vouchers,
+        G.shop_booster
+    }) do
+        for _, offer in ipairs(area and area.highlighted or {}) do
+            if not offer.ability.fn_ShopFrozen then
+                offers[#offers + 1] = offer
+            end
+        end
+    end
+
+    return offers
+end
+
+----------------------------------------------------------------
+-- DELAY LOADING BAR
+----------------------------------------------------------------
+
+local DELAY_DETAIL = 4
+local delay_bar_sprites = {}
+
+local function delay_bar_sprite(progress)
+    local step = math.floor(progress * 50)
+    local name = "fn_delay_bar_" .. step
+
+    if delay_bar_sprites[name] and not delay_bar_sprites[name].REMOVED then
+        return delay_bar_sprites[name]
+    end
+
+    local image_data = love.image.newImageData(
+        71 * DELAY_DETAIL,
+        95 * DELAY_DETAIL
+    )
+
+    -- Loading bar dimensions
+    local left = 5
+    local top = 44
+    local right = 66
+    local bottom = 54
+
+    -- Border thickness
+    local border = 1.4
+
+    -- Interior dimensions
+    local inner_left = left + border
+    local inner_top = top + border
+    local inner_right = right - border
+    local inner_bottom = bottom - border
+
+    local fill_width = (inner_right - inner_left) * (step / 50)
+
+    for px = left * DELAY_DETAIL, right * DELAY_DETAIL do
+        for py = top * DELAY_DETAIL, bottom * DELAY_DETAIL do
+            local x = px / DELAY_DETAIL
+            local y = py / DELAY_DETAIL
+
+            local is_border =
+                x < inner_left
+                or x > inner_right
+                or y < inner_top
+                or y > inner_bottom
+
+            if is_border then
+                -- White loading bar outline
+                image_data:setPixel(
+                    px,
+                    py,
+                    1,
+                    1,
+                    1,
+                    1
+                )
+            else
+                local relative_x = x - inner_left
+                local relative_y = y - inner_top
+
+                if relative_x <= fill_width then
+                    -- Diagonal loading stripes
+                    local stripe = (relative_x + relative_y * 0.65) % 8
+
+                    if stripe < 5 then
+                        image_data:setPixel(
+                            px,
+                            py,
+                            1,
+                            1,
+                            1,
+                            1
+                        )
+                    end
+                end
+            end
+        end
+    end
+
+    local image = love.graphics.newImage(image_data, {
+        mipmaps = true,
+        dpiscale = DELAY_DETAIL
+    })
+
+    image:setFilter("linear", "linear")
+
+    G.ASSET_ATLAS[name] = {
+        name = name,
+        image = image,
+        px = 71,
+        py = 95
+    }
+
+    delay_bar_sprites[name] = Sprite(
+        0,
+        0,
+        G.CARD_W,
+        G.CARD_H,
+        G.ASSET_ATLAS[name],
+        { x = 0, y = 0 }
+    )
+
+    return delay_bar_sprites[name]
+end
+
+SMODS.DrawStep {
+    key = "delay_loading_bar",
+    order = 71,
+
+    func = function(card)
+        if not card.config
+            or not card.config.center
+            or card.config.center.key ~= "j_fn_Delay" then
+            return
+        end
+
+        local progress = card.fn_delay_progress or 0
+        local sprite = delay_bar_sprite(progress)
+
+        sprite.role.draw_major = card
+        sprite:draw_shader(
+            "dissolve",
+            nil,
+            nil,
+            nil,
+            card.children.center
+        )
+    end,
+
+    conditions = {
+        vortex = false,
+        facing = "front"
+    }
+}
+
+----------------------------------------------------------------
+-- DELAY JOKER
+----------------------------------------------------------------
+
+SMODS.Joker {
+    key = "Delay",
+
+    loc_txt = {
+        name = "Delay",
+        text = {
+            "{C:attention}Use{} to {C:blue}freeze{} up to {C:attention}#1#{} selected {C:green}Shop{} offers",
+            "Can only be used once per {C:green}Shop{}",
+			"Idea: {C:tarot}kxttyfrickfish{}",
+        }
+    },
+
+    rarity = 2,
+    atlas = "Jokers",
+    pos = { x = 1, y = 79 },
+    cost = 6,
+    blueprint_compat = false,
+
+    config = {
+        extra = {
+            selection_limit = 1
+        }
+    },
+
+    fn_use_config = {
+        text = "FREEZE",
+        colour = G.C.BLUE,
+    },
+	
+	loc_vars = function(self, info_queue, card)
+        return { vars = { card.ability.extra.selection_limit } }
+    end,
+
+    update = function(self, card, dt)
+        card.fn_delay_progress = (card.fn_delay_progress or 0) + dt * 0.004
+
+        if card.fn_delay_progress >= 0.88 then
+            card.fn_delay_progress = 0
+        end
+    end,
+
+    can_use = function(self, card)
+        local selected = delay_selected_offers()
+
+        return G.STATE == G.STATES.SHOP
+            and G.shop ~= nil
+            and not G.GAME.DelayUsed
+            and #selected >= 1
+            and #selected <= card.ability.extra.selection_limit
+    end,
+
+    use = function(self, card, area, copier)
+        local chosen = delay_selected_offers()
+
+        if #chosen < 1
+            or #chosen > card.ability.extra.selection_limit then
+            return
+        end
+
+        for _, offer in ipairs(chosen) do
+            offer.ability.fn_ShopFrozen = true
+            offer:juice_up(0.6, 0.6)
+        end
+
+        G.GAME.DelayUsed = true
+
+        for _, area in ipairs({
+            G.shop_jokers,
+            G.shop_vouchers,
+            G.shop_booster
+        }) do
+            if area then
+                area:unhighlight_all()
+            end
+        end
+
+        if config.sfx ~= false then
+            play_sound("fn_ice")
+        end
+    end,
+
+    calculate = function(self, card, context)
+        if context.starting_shop and G.GAME.DelayUsed then
+            G.GAME.DelayUsed = false
+        end
+    end
+}
 
 ----------------------------------------------
 ------------GLASSES CODE BEGIN----------------------
@@ -19147,66 +20664,71 @@ SMODS.UndiscoveredSprite{
     pos = {x = 0, y = 0}
 }
 
-SMODS.Consumable{
-    key = 'LTMStormFlip', -- key
-    set = 'LTMConsumableType', -- the set of the card: corresponds to a consumable type
-    atlas = 'Jokers', -- atlas
-    pos = {x = 2, y = 3}, -- position in atlas
+SMODS.Consumable {
+    key = 'LTMStormFlip',
+    set = 'LTMConsumableType',
+    atlas = 'Jokers',
+    pos = {x = 2, y = 3},
     loc_txt = {
-        name = 'Card Flip', -- name of card
-        text = { -- text of card
+        name = 'Card Flip',
+        text = {
             'Flip up to {C:attention}#1#{} selected things',
         }
     },
     config = {
         extra = {
-            cards = 6, -- configurable value
+            cards = 6, -- Total selection limit including itself (allows up to 5 targets)
         }
     },
     loc_vars = function(self, info_queue, center)
         if center and center.ability and center.ability.extra then
-            return {vars = {center.ability.extra.cards -1}} 
+            return { vars = { center.ability.extra.cards - 1 } } 
         end
-        return {vars = {}}
+        return { vars = { 5 } }
     end,
     can_use = function(self, card)
         if G and card.ability and card.ability.extra and card.ability.extra.cards then
             local maxCards = card.ability.extra.cards
             local highlightedCardsCount = 0
 
-            -- Count highlighted cards in hand, jokers, consumables, and pack cards
+            -- Count highlighted cards across all relevant areas
             highlightedCardsCount = highlightedCardsCount + #G.hand.highlighted
             highlightedCardsCount = highlightedCardsCount + #G.jokers.highlighted
             highlightedCardsCount = highlightedCardsCount + #G.consumeables.highlighted
             highlightedCardsCount = highlightedCardsCount + (G.pack_cards and #G.pack_cards.highlighted or 0)
 
-            -- Check if the highlighted cards are within the allowed limit
-            if highlightedCardsCount > 0 and highlightedCardsCount <= maxCards then
-                return true
-            end
+            -- Enforce at least 2 selected items (itself + target) up to max allowed
+            return highlightedCardsCount >= 2 and highlightedCardsCount <= maxCards
         end
         return false
     end,
     use = function(self, card, area, copier)
-		G.GAME.ltms_spent = (G.GAME.ltms_spent or 0) + 3
-        local highlightedCards = {}  -- Collect all the highlighted cards from each category
+        G.GAME.ltms_spent = (G.GAME.ltms_spent or 0) + 3
+        local highlightedCards = {}
 
-        -- Add selected cards from each category to the list
-        for _, category in ipairs({G.hand.highlighted, G.jokers.highlighted, G.consumeables.highlighted, G.pack_cards and G.pack_cards.highlighted or {}}) do
+        -- Collect all highlighted cards except itself
+        for _, category in ipairs({
+            G.hand.highlighted,
+            G.jokers.highlighted,
+            G.consumeables.highlighted,
+            G.pack_cards and G.pack_cards.highlighted or {}
+        }) do
             for i = 1, #category do
-                table.insert(highlightedCards, category[i])
+                if category[i] ~= card then
+                    table.insert(highlightedCards, category[i])
+                end
             end
         end
 
-        -- Flip the selected cards, up to the maximum allowed
-        for i = 1, math.min(#highlightedCards, card.ability.extra.cards) do
+        -- Flip the selected cards up to the target limit
+        for i = 1, math.min(#highlightedCards, card.ability.extra.cards - 1) do
             local cardToFlip = highlightedCards[i]
             G.E_MANAGER:add_event(Event({
                 trigger = 'after',
                 delay = 0.4,
                 func = function()
-                    cardToFlip:flip()  -- Flip the card
-                    play_sound('tarot1', 1.1, 0.6)  -- Play sound effect
+                    cardToFlip:flip()
+                    play_sound('tarot1', 1.1, 0.6)
                     return true
                 end
             }))
@@ -19364,7 +20886,7 @@ SMODS.Consumable{
         return G and (#G.hand.cards > 0 and #G.deck.cards > 0)
     end,
     use = function(self, card, area, copier)
-		G.GAME.ltms_spent = (G.GAME.ltms_spent or 0) + 3
+        G.GAME.ltms_spent = (G.GAME.ltms_spent or 0) + 3
         if config.sfx ~= false then
             play_sound("fn_decoy")
         end
@@ -19380,34 +20902,35 @@ SMODS.Consumable{
                 end
 
                 -- Shuffle the deck to randomize card selection
-                math.randomseed(os.time()) -- Ensure random seed is set
+                math.randomseed(os.time())
                 for i = #all_cards, 2, -1 do
                     local j = math.random(1, i)
                     all_cards[i], all_cards[j] = all_cards[j], all_cards[i]
                 end
 
-                -- Select 3 random cards from the deck (configurable in extra.cards)
+                -- Select random cards from the deck (configurable in extra.cards)
                 local selected_cards = {}
                 for i = 1, math.min(#all_cards, card.ability.extra.cards) do
                     selected_cards[#selected_cards + 1] = all_cards[i]
                 end
 
-                -- Create negative copies of the selected cards
+                -- Create negative copies of each selected card (configurable in extra.copies)
                 local new_cards = {}
                 for _, selected_card in ipairs(selected_cards) do
-                    -- Create one copy of the selected card
-                    local _card = copy_card(selected_card)
+                    for _ = 1, card.ability.extra.copies do
+                        local _card = copy_card(selected_card)
 
-                    -- Make the card negative by setting the edition
-                    _card:set_edition({negative = true}, true)
-                    _card:add_to_deck()
-                    G.deck.config.card_limit = G.deck.config.card_limit + 1
-                    table.insert(G.playing_cards, _card)
-                    G.hand:emplace(_card)
+                        -- Make the card negative by setting the edition
+                        _card:set_edition({negative = true}, true)
+                        _card:add_to_deck()
+                        G.deck.config.card_limit = G.deck.config.card_limit + 1
+                        table.insert(G.playing_cards, _card)
+                        G.hand:emplace(_card)
 
-                    -- Start materializing the new card with visual feedback
-                    _card:start_materialize(nil, nil)
-                    new_cards[#new_cards + 1] = _card
+                        -- Start materializing the new card with visual feedback
+                        _card:start_materialize(nil, nil)
+                        new_cards[#new_cards + 1] = _card
+                    end
                 end
 
                 -- Apply any additional effects
@@ -19845,7 +21368,7 @@ SMODS.Consumable{
     },
 	hidden = true,
     soul_set = "LTMConsumableType",
-    soul_rate = 0.005,
+    soul_rate = 1 / 5000,
     loc_vars = function(self, info_queue, card)
 		info_queue[#info_queue+1] = {key = 'eternal', set = 'Other'}
         return {vars = {G.GAME.probabilities.normal, card.ability.extra.odds}}
@@ -19940,7 +21463,7 @@ if config.newcalccompat ~= false then
             name = "Storm Surge",
             text = {
                 "Gains {C:mult}+#1#{} Mult and {C:chips}+#2#{} Chips per {C:attention}Ante{}",
-                "{C:inactive}Currently {C:mult}+#3#{} {C:inactive}Mult {C:chips}+#4#{} {C:inactive}Chips"
+                "{C:inactive}Currently:{} {C:mult}+#3#{} {C:inactive}Mult {C:chips}+#4#{} {C:inactive}Chips"
             },
         },
         atlas = "Jokers",
@@ -19986,8 +21509,8 @@ if config.newcalccompat ~= false then
         loc_txt = {
             name = "Legendary",
             text = {
-                "Gains +{X:mult,C:white}X#2#{} Mult when {C:attention}Scored{}",
-                "{C:inactive}Currently {X:mult,C:white}X#1#{} {C:inactive}Mult",
+                "Gains {X:mult,C:white}+X#2#{} Mult when {C:attention}Scored{}",
+                "{C:inactive}Currently:{} {X:mult,C:white}X#1#{} {C:inactive}Mult",
                 "Idea: BoiRowan",
             },
         },
@@ -20487,12 +22010,14 @@ SMODS.Sound({
 })
 
 -- Ensure G.GAME.Weekend exist at 0 on game start/load
+do
 local igo = Game.init_game_object
 function Game:init_game_object(...)
     local ret = igo(self, ...)
     -- preserve values if loading a save; otherwise seed to 0
     ret.weekend    = tonumber(ret.weekend)     or 0
     return ret
+end
 end
 
 SMODS.Enhancement({
@@ -20850,6 +22375,7 @@ SMODS.Edition({
 
 SMODS.Shader({key = 'overshielded', path = "overshielded.fs"})
 
+do
 local Card_set_debuff_ref = Card.set_debuff
 
 function Card:set_debuff(should_debuff)
@@ -20867,7 +22393,9 @@ function Card:set_debuff(should_debuff)
     -- 3. Original Function
     Card_set_debuff_ref(self, should_debuff)
 end
+end
 
+do
 local original_game_update = Game.update
 function Game:update(dt)
     original_game_update(self, dt)
@@ -20932,6 +22460,7 @@ function Game:update(dt)
             end
         end
     end
+end
 end
 
 
@@ -21901,7 +23430,7 @@ SMODS.Consumable{
     loc_txt = {
         name = 'Rare Chest', -- name of card
         text = { -- text of card
-            'Summon {C:attention}1{} random high-tier Joker',
+            'Summon {C:attention}#1#{} random high-tier Joker',
             '{C:inactive}(Must have room)'
         }
     },
@@ -21912,7 +23441,7 @@ SMODS.Consumable{
     },
 	hidden = true,
     soul_set = "LTMConsumableType",
-    soul_rate = 0.015,
+    soul_rate = 1 / 500,
     loc_vars = function(self, info_queue, center)
         if center and center.ability and center.ability.extra then
             return {vars = {center.ability.extra.cards}} 
@@ -23125,15 +24654,13 @@ SMODS.Consumable {
     loc_txt = {
         name = 'Slap Berry',
         text = {
-			'People literally got {C:mult}banned{} for this like 2 weeks ago bruh',
-			'Instantly win the current {C:attention}blind{}',
+            'People literally got {C:mult}banned{} for this like 2 weeks ago bruh',
+            'Instantly win the current {C:attention}blind{}',
             '{C:green}1 in 6{} chance to {C:mult}instantly die{} instead',
-            'returns to consumables on use',
+            'Returns to consumables on use',
         },
-        use_msg = "You gained {chips} chips from the Slap Berry!",
-        death_msg = "The Slap Berry backfired! You instantly lost!",
     },
-	pools = { ["Foodc"] = true,},
+    pools = { ["Foodc"] = true,},
     config = {
         extra = {chips = 0},
     },
@@ -23141,54 +24668,52 @@ SMODS.Consumable {
         local chips = center and center.ability and center.ability.extra.chips or 0
         return {vars = {math.floor(chips)}}
     end,
-    can_use = function(self) 
-        return G.STATE == G.STATES.SELECTING_HAND 
+    can_use = function(self)
+        return G.STATE == G.STATES.SELECTING_HAND
     end,
     use = function(self, card, area, copier)
-		G.GAME.ltms_spent = (G.GAME.ltms_spent or 0) + 1
-        -- Play sound effect
+        G.GAME.ltms_spent = (G.GAME.ltms_spent or 0) + 1
+
         if config.sfx ~= false then
             play_sound("fn_berry")
         end
-        
+
         -- 1 in 6 chance to instantly lose
         if pseudorandom("slap_berry_death") < (1 / 6) then
             G.E_MANAGER:add_event(Event({
                 func = function()
-                    G.STATE = G.STATES.GAME_OVER
-                    G.STATE_COMPLETE = false
+                    G.GAME.ForcedFail = true
                     if config.sfx ~= false then
                         play_sound("fn_fuck")
                     end
                     return true
                 end
             }))
-            return {message = self.loc_txt.death_msg}
-        end
-        
-        -- Get blind chips and award 100% of them
-        local blind_chips = G.GAME.blind and G.GAME.blind.chips or 0
-        G.GAME.chips = G.GAME.chips + blind_chips
-        G.GAME.pool_flags.ltm_pizza_flag = true
-        
-        -- Apply juice effect
-        (copier or card):juice_up()
+            return
+		else
+			-- Instantly win the blind
+			local blind_chips = G.GAME.blind and G.GAME.blind.chips or 0
+			G.GAME.chips = G.GAME.chips + blind_chips
+			G.GAME.pool_flags.ltm_pizza_flag = true
 
-        -- End the round immediately
-        G.E_MANAGER:add_event(Event({
-            trigger = "immediate",
-            func = function()
-                if G.STATE ~= G.STATES.SELECTING_HAND then
-                    return false
-                end
-                G.STATE = G.STATES.HAND_PLAYED
-                G.STATE_COMPLETE = true
-                end_round()
-                return true
-            end,
-        }), "other")
-        
-        -- Create a new Slap Berry consumable upon use
+			(copier or card):juice_up()
+
+			G.E_MANAGER:add_event(Event({
+				trigger = "immediate",
+				func = function()
+					if G.STATE ~= G.STATES.SELECTING_HAND then
+						return false
+					end
+					G.STATE = G.STATES.HAND_PLAYED
+					G.STATE_COMPLETE = true
+					end_round()
+					return true
+				end,
+			}), "other")
+		end
+
+
+        -- Create a new Slap Berry
         G.E_MANAGER:add_event(Event({
             trigger = 'after',
             delay = 0.1,
@@ -23196,12 +24721,9 @@ SMODS.Consumable {
                 local _card = create_card('Tarot', G.consumeables, nil, nil, nil, nil, 'c_fn_LTMBerry')
                 _card:add_to_deck()
                 G.consumeables:emplace(_card)
-                return {message = "A new Slap Berry appeared!"}
+                return true
             end
         }))
-
-        -- Return success message
-        return {message = self.loc_txt.use_msg:gsub("{chips}", blind_chips)}
     end,
 }
 end
@@ -23650,7 +25172,7 @@ SMODS.Consumable{
     },
 	hidden = true,
     soul_set = "LTMConsumableType",
-    soul_rate = 0.025,
+    soul_rate = 1 / 200,
 	
     can_use = function(self, card)
         -- Can only use when there are cards in hand
@@ -24153,7 +25675,7 @@ SMODS.Consumable{
         },
 		hidden = true,
 		soul_set = "LTMConsumableType",
-		soul_rate = 0.020,
+		soul_rate = 1 / 300,
 		
         loc_vars = function(self, info_queue, center)
             info_queue[#info_queue + 1] = G.P_CENTERS.e_fn_Shockwaved
@@ -25180,14 +26702,17 @@ SMODS.Consumable{
 
 --CREATE G.GAME.last_ltm FOR thing--
 -- Save original function
+do
 local igo = Game.init_game_object
 function Game:init_game_object()
 	local ret = igo(self)
 	ret.last_ltm = nil
 	return ret
 end
+end
 
 -- Save original consumeable usage function
+do
 local sgu = set_consumeable_usage
 set_consumeable_usage = function(card)
 	local ret = sgu(card)
@@ -25211,6 +26736,7 @@ set_consumeable_usage = function(card)
 	end
 
 	return ret
+end
 end
 
 SMODS.Consumable {
@@ -25557,6 +27083,7 @@ SMODS.Consumable{
 ------------THE GREAT TURTLE CODE BEGIN----------------------
 
 -- Track destroyed jokers for The Great Turtle
+do
 local start_dissolve_original = Card.start_dissolve
 
 function Card:start_dissolve(...)
@@ -25609,8 +27136,10 @@ function Card:start_dissolve(...)
     -- Call original method
     return start_dissolve_original(self, ...)
 end
+end
 
 -- Ensure destroyed_jokers is a table on game start/load (migrate old numeric saves)
+do
 local igo = Game.init_game_object
 function Game:init_game_object(...)
     local ret = igo(self, ...)
@@ -25619,6 +27148,7 @@ function Game:init_game_object(...)
         ret.destroyed_jokers = {}
     end
     return ret
+end
 end
 
 SMODS.Consumable{
@@ -25932,15 +27462,6 @@ SMODS.Consumable{
 ----------------------------------------------
 ------------CUBE DICE CODE BEGIN----------------------
 
--- Define the list Auras by their keys
-local aura_keys = {
-    --fn_Luck_Aura = true,
-	--fn_Fire_Aura = true,
-	--fn_Based_Aura = true,
-	
-	--this functionality is currently disabled auras can now stack have fun lol
-}
-
 SMODS.Consumable {
     key = 'LTMDice',
     set = 'LTMConsumableType',
@@ -25956,15 +27477,15 @@ SMODS.Consumable {
 
     config = {
         extra = {
-            cards = 2, -- number of cards that can be affected
+            cards = 2, -- number of total cards/things that can be selected
         }
     },
-	hidden = true,
+    hidden = true,
     soul_set = "LTMConsumableType",
-    soul_rate = 0.015,
+    soul_rate = 1 / 400,
 
     loc_vars = function(self, info_queue, card)
-		info_queue[#info_queue + 1] = { key = "fn_Luck_Aura", set = "Other", vars = {} }
+        info_queue[#info_queue + 1] = { key = "fn_Luck_Aura", set = "Other", vars = {} }
         return {
             vars = {
                 card.ability.extra.cards - 1
@@ -25980,13 +27501,14 @@ SMODS.Consumable {
             n = n + #G.consumeables.highlighted
             n = n + (G.pack_cards and #G.pack_cards.highlighted or 0)
 
-            return n > 0 and n <= card.ability.extra.cards
+            -- Requires at least 2 selected items (itself + target) up to max cards allowed
+            return n >= 2 and n <= card.ability.extra.cards
         end
         return false
     end,
 
     use = function(self, card, area, copier)
-		G.GAME.ltms_spent = (G.GAME.ltms_spent or 0) + 3
+        G.GAME.ltms_spent = (G.GAME.ltms_spent or 0) + 3
         local highlightedCards = {}
 
         for _, category in ipairs({
@@ -25996,26 +27518,30 @@ SMODS.Consumable {
             G.pack_cards and G.pack_cards.highlighted or {}
         }) do
             for i = 1, #category do
-                table.insert(highlightedCards, category[i])
+                -- Exclude itself so it only applies the Aura to other targets
+                if category[i] ~= card then
+                    table.insert(highlightedCards, category[i])
+                end
             end
         end
 
         for i = 1, math.min(#highlightedCards, card.ability.extra.cards) do
             local c = highlightedCards[i]
 
-            -- Remove any existing aura
-            for aura_key, _ in pairs(aura_keys) do
-                if c.ability[aura_key] then
-                    c:remove_sticker(aura_key)
+            -- Cleanly swap any active Aura
+            if c.ability and SMODS and SMODS.Stickers then
+                for sticker_key, active in pairs(c.ability) do
+                    if active and FN_is_aura(sticker_key) then
+                        c:remove_sticker(sticker_key)
+                    end
                 end
             end
 
-            -- Apply the Luck Aura
-            c:add_sticker("fn_Luck_Aura", true)
+            -- Apply Luck Aura
+            fn_add_aura(c, "fn_Luck_Aura")
         end
     end,
 }
-
 
 ----------------------------------------------
 ------------CUBE DICE CODE END----------------------
@@ -26023,6 +27549,7 @@ SMODS.Consumable {
 ----------------------------------------------
 ------------APPLE CODE BEGIN----------------------
 
+do
 local Card_set_debuff=Card.set_debuff
 function Card:set_debuff(should_debuff)
 	if self.appled then -- always be impossible to disable
@@ -26030,6 +27557,7 @@ function Card:set_debuff(should_debuff)
         return
     end
     Card_set_debuff(self,should_debuff)
+end
 end
 
 
@@ -26108,6 +27636,7 @@ SMODS.Consumable {
 end
 
 -- Hook into end of round
+do
 local end_round_original = end_round
 function end_round()
     -- Call the original end_round
@@ -26124,6 +27653,7 @@ function end_round()
             end
         end
     end
+end
 end
 
 ----------------------------------------------
@@ -26157,9 +27687,9 @@ SMODS.Consumable {
             odds = 5,
         }
     },
-	hidden = true,
+    hidden = true,
     soul_set = "LTMConsumableType",
-    soul_rate = 0.015,
+    soul_rate = 1 / 500,
 
     loc_vars = function(self, info_queue, card)
         info_queue[#info_queue + 1] = { key = "fn_Fire_Aura", set = "Other", vars = {} }
@@ -26173,13 +27703,21 @@ SMODS.Consumable {
     end,
 
     can_use = function(self, card)
-        return G and #G.deck.cards > 0
+        return G and G.deck and #G.deck.cards > 0
     end,
 
     use = function(self, card, area, copier)
-		G.GAME.ltms_spent = (G.GAME.ltms_spent or 0) + 3
-        if pseudorandom('metal licker') < G.GAME.probabilities.normal / card.ability.extra.odds then
+        G.GAME.ltms_spent = (G.GAME.ltms_spent or 0) + 3
 
+        local succeeded = SMODS.pseudorandom_probability(
+            card,
+            'metal licker',
+            G.GAME.probabilities.normal or 1,
+            card.ability.extra.odds,
+            'ltm_guitar'
+        )
+
+        if succeeded then
             if config.sfx ~= false then
                 play_sound("fn_guitar")
             end
@@ -26189,31 +27727,19 @@ SMODS.Consumable {
                 delay = 0.1,
                 func = function()
                     local all_cards = G.deck.cards
-                    if not all_cards or #all_cards == 0 then return false end
+                    if not all_cards or #all_cards == 0 then return true end
 
-                    for i = #all_cards, 2, -1 do
-                        local j = math.random(1, i)
-                        all_cards[i], all_cards[j] = all_cards[j], all_cards[i]
-                    end
+                    local pool = {}
+                    for i = 1, #all_cards do pool[i] = all_cards[i] end
+                    pseudoshuffle(pool, pseudoseed('metal_licker_pick'))
 
-                    local selected = {}
-                    for i = 1, math.min(#all_cards, card.ability.extra.cards) do
-                        table.insert(selected, all_cards[i])
-                    end
-
-                    for _, c in ipairs(selected) do
-                        for aura_key, _ in pairs(aura_keys) do
-                            if c.ability[aura_key] then
-                                c:remove_sticker(aura_key)
-                            end
-                        end
-                        c:add_sticker("fn_Fire_Aura", true)
+                    for i = 1, math.min(#pool, card.ability.extra.cards) do
+                        fn_add_aura(pool[i], "fn_Fire_Aura")
                     end
 
                     return true
                 end
             }))
-
         else
             -- Failure case: show Nope! like Stone Wheel
             G.E_MANAGER:add_event(Event({
@@ -26570,7 +28096,7 @@ SMODS.Consumable {
     },
 
     loc_vars = function(self, info_queue, card)
-		info_queue[#info_queue + 1] = { key = "fn_Based_Aura", set = "Other", vars = {} }
+        info_queue[#info_queue + 1] = { key = "fn_Based_Aura", set = "Other", vars = {} }
         return {
             vars = {
                 card.ability.extra.cards 
@@ -26580,38 +28106,33 @@ SMODS.Consumable {
 
     can_use = function(self, card)
         if card.ability and card.ability.extra then
-            local n = 0
-            n = n + #G.hand.highlighted
-
+            local n = #G.hand.highlighted
             return n > 0 and n <= card.ability.extra.cards
         end
         return false
     end,
 
     use = function(self, card, area, copier)
-		G.GAME.ltms_spent = (G.GAME.ltms_spent or 0) + 3
+        G.GAME.ltms_spent = (G.GAME.ltms_spent or 0) + 3
         local highlightedCards = {}
 
-        for _, category in ipairs({
-            G.hand.highlighted,
-        }) do
-            for i = 1, #category do
-                table.insert(highlightedCards, category[i])
-            end
+        for i = 1, #G.hand.highlighted do
+            table.insert(highlightedCards, G.hand.highlighted[i])
         end
 
         for i = 1, math.min(#highlightedCards, card.ability.extra.cards) do
             local c = highlightedCards[i]
 
-            -- Remove any existing aura
-            for aura_key, _ in pairs(aura_keys) do
-                if c.ability[aura_key] then
-                    c:remove_sticker(aura_key)
+            -- Cleanly remove any existing aura using FN_is_aura check
+            if c.ability and SMODS and SMODS.Stickers then
+                for sticker_key, active in pairs(c.ability) do
+                    if active and FN_is_aura(sticker_key) then
+                        c:remove_sticker(sticker_key)
+                    end
                 end
             end
 
-            -- Apply the Luck Aura
-            c:add_sticker("fn_Based_Aura", true)
+            fn_add_aura(c, "fn_Based_Aura")
         end
     end,
 }
@@ -26690,6 +28211,7 @@ end
 ------------STICK OF TRUTH CODE BEGIN----------------------
 
 -- Initialize Stick variables
+do
 local igo_stick = Game.init_game_object
 function Game:init_game_object(...)
     local ret = igo_stick(self, ...)
@@ -26697,6 +28219,7 @@ function Game:init_game_object(...)
     ret.StickShop = tonumber(ret.StickShop) or 0
     ret.StickOverrodeStake = false
     return ret
+end
 end
 
 SMODS.Consumable{
@@ -26735,6 +28258,7 @@ SMODS.Consumable{
 }
 
 -- Stick Update Logic (Overrides Boss)
+do
 local stick_update = Game.update
 function Game:update(dt)
     stick_update(self, dt)
@@ -26779,6 +28303,7 @@ function Game:update(dt)
         end
     end
 end
+end
 
 ----------------------------------------------
 ------------STICK OF TRUTH CODE END----------------------
@@ -26795,7 +28320,7 @@ SMODS.Consumable{
         name = 'Refund Ticket',
         text = {
             'Refund {C:attention}half{} of money spent on {C:purple}LTMs{}',
-            '{C:inactive}Currently{} {C:money}$#1#{}'
+            '{C:inactive}Currently:{} {C:money}$#1#{}'
         }
     },
 	
@@ -27153,6 +28678,7 @@ SMODS.Consumable{
 
 --allow buying when no money if discounted
 
+do
 local can_redeem_ref = G.FUNCS.can_redeem
 
 G.FUNCS.can_redeem = function(e)
@@ -27164,8 +28690,10 @@ G.FUNCS.can_redeem = function(e)
         e.config.button = 'use_card'
     end
 end
+end
 
 
+do
 local upd = Game.update
 -- Initialize a variable to track the state across frames
 local last_state = nil
@@ -27202,8 +28730,10 @@ function Game:update(dt)
         end
     end
 end
+end
 
 -- Save reference to original add_to_deck
+do
 local add_to_deckref = Card.add_to_deck
 
 -- hook Jokers (and consumables bought to hand)
@@ -27215,8 +28745,10 @@ function Card.add_to_deck(self, from_debuff)
 
     return add_to_deckref(self, from_debuff)
 end
+end
 
 -- hook Vouchers
+do
 local redeem_ref = Card.redeem
 function Card.redeem(self)
     if self.discounted then
@@ -27224,6 +28756,7 @@ function Card.redeem(self)
         self.discounted = false -- Prevent double-triggering
     end
     return redeem_ref(self)
+end
 end
 
 
@@ -27565,7 +29098,7 @@ SMODS.Consumable{
     },
 
     -- ----------------------------------
-    -- Tooltip & Name Display (NPC-style)
+    -- Tooltip & Name Display 
     -- ----------------------------------
     loc_vars = function(self, info_queue, card)
         local raw_data = config.floppydisk
@@ -28040,6 +29573,7 @@ local function DeckPeek_clearBox()
     end
 end
 
+do
 local DeckPeek_hoverRef = Card.hover
 function Card:hover()
     DeckPeek_hoverRef(self)
@@ -28130,11 +29664,14 @@ function Card:hover()
         }
     end
 end
+end
 
+do
 local DeckPeek_stopHoverRef = Card.stop_hover
 function Card:stop_hover()
     DeckPeek_clearBox()
     DeckPeek_stopHoverRef(self)
+end
 end
 
 ----------------------------------------------
@@ -28143,10 +29680,12 @@ end
 ----------------------------------------------
 -----------CANDY CORN CODE BEGIN----------------------
 
+do
 local start_run_ref = Game.start_run
 function Game:start_run(args)
     start_run_ref(self, args)
 	G.GAME.candy_corn_mult = 0
+end
 end
 
 SMODS.Consumable{
@@ -28315,7 +29854,7 @@ SMODS.Consumable{
     atlas = 'Jokers',
     pos = {x = 3, y = 75},
     loc_txt = {
-        name = "Witch's Broom",
+        name = "Witches Broom",
         text = {
             "{C:mult}Discard{} your entire {C:attention}hand{}",
             "Then draw a new hand",
@@ -28383,6 +29922,1367 @@ SMODS.Consumable{
 
 ----------------------------------------------
 -----------WITCH BROOM CODE END----------------------
+
+----------------------------------------------
+-----------MULTIPLIER BONUS CODE BEGIN----------------------
+
+-- Multiplier Bonus: every Xmult source gets + G.GAME.ltm_xmult_bonus
+do
+  local scie_bonus = SMODS.calculate_individual_effect
+
+  local xmult_keys = {
+    x_mult = true, xmult = true, Xmult = true,
+    x_mult_mod = true, Xmult = true,
+    h_x_mult = true,
+  }
+
+  function SMODS.calculate_individual_effect(effect, scored_card, key, amount, from_edition)
+    local bonus = G.GAME and G.GAME.ltm_xmult_bonus
+    if bonus and bonus > 0 and xmult_keys[key] and type(amount) == 'number' and amount ~= 1 then
+      amount = amount + bonus
+    end
+    return scie_bonus(effect, scored_card, key, amount, from_edition)
+  end
+end
+
+SMODS.Consumable{
+    key = 'LTMMultiplierBonus',
+    set = 'LTMConsumableType',
+    atlas = 'Jokers',
+    pos = {x = 1, y = 76},
+
+    config = {
+        extra = {
+            bonus = 0.25,
+        }
+    },
+
+    loc_txt = {
+        name = 'Multiplier Bonus',
+        text = {
+            "{C:attention}ALL{} sources of {X:mult,C:white}XMult{} give",
+            "{X:mult,C:white}+X#1#{} more {X:mult,C:white}XMult{}",
+            "{C:inactive}(Stacks with each use){}",
+        }
+    },
+
+    loc_vars = function(self, info_queue, card)
+        info_queue[#info_queue+1] = {key = 'fn_Fortnitemares', set = 'Other', vars = { "Fortnitemares" }}
+        return {
+            vars = {
+                card.ability.extra.bonus,
+                (G.GAME and G.GAME.ltm_xmult_bonus) or 0,
+            }
+        }
+    end,
+
+    in_pool = function(self)
+        local now = os.date("*t")
+        return now.month == 10
+    end,
+
+    can_use = function(self, card)
+        return G and G.GAME
+    end,
+
+    use = function(self, card, area, copier)
+        G.GAME.ltms_spent = (G.GAME.ltms_spent or 0) + 3
+        G.GAME.ltm_xmult_bonus = (G.GAME.ltm_xmult_bonus or 0) + card.ability.extra.bonus
+    end,
+}
+
+----------------------------------------------
+-----------MULTIPLIER BONUS CODE END----------------------
+
+-- GACHA PULL ANIMATION
+
+LTM_GACHA = {
+    active = false,
+    t = 0,
+    card = nil,
+    flashed = false,
+    charged = false,
+    pack_shown = false,
+    dud = false,
+    glow_only = false,
+    start_delay = 0.8,
+    charge_end = 2.0,
+    hold_end = 5.3,
+    fade_len = 0.6,
+    top_text = 'YOU FOUND',
+    title_text = 'PIRATE SHOP ACCESS',
+    color = {1, 0.78, 0.25},
+    charge_color = {1, 0.78, 0.25},
+    font = nil,
+}
+
+local function clamp01(x)
+    return math.max(0, math.min(1, x))
+end
+
+local function lerp(from, to, amount)
+    return from + (to - from) * amount
+end
+
+local function ease_out_cubic(x)
+    return 1 - (1 - x) ^ 3
+end
+
+local function ease_out_back(x)
+    local overshoot = 1.70158
+    local overshoot_plus_one = overshoot + 1
+    return 1 + overshoot_plus_one * (x - 1) ^ 3 + overshoot * (x - 1) ^ 2
+end
+
+local function get_font()
+    if not LTM_GACHA.font then
+        local ok, font = pcall(love.graphics.newFont, 'resources/fonts/m6x11plus.ttf', 64)
+        LTM_GACHA.font = ok and font or love.graphics.newFont(64)
+    end
+    return LTM_GACHA.font
+end
+
+local function draw_text(text, x, y, target_px, red, green, blue, alpha, centered)
+    local font = get_font()
+    local scale = target_px / 64
+    love.graphics.setFont(font)
+    local width = font:getWidth(text) * scale
+    local left = centered and (x - width / 2) or x
+    love.graphics.setColor(0, 0, 0, alpha * 0.7)
+    love.graphics.print(text, left + scale * 3, y + scale * 3, 0, scale, scale)
+    love.graphics.setColor(red, green, blue, alpha)
+    love.graphics.print(text, left, y, 0, scale, scale)
+    return width
+end
+
+local function draw_card_sprite(card, cx, cy, height_px, alpha)
+    local sprite = card and card.children and card.children.center
+    if not (sprite and sprite.sprite and sprite.atlas and sprite.atlas.image) then
+        return false
+    end
+    local _, _, quad_w, quad_h = sprite.sprite:getViewport()
+    local scale = height_px / quad_h
+    love.graphics.setColor(1, 1, 1, alpha)
+    love.graphics.draw(sprite.atlas.image, sprite.sprite, cx, cy, 0, scale, scale, quad_w / 2, quad_h / 2)
+    return true
+end
+
+-- Automatically discover a card when it is revealed
+local function discover_gacha_card(card)
+    if not card then return end
+
+    if card.config and card.config.center then
+        local center = card.config.center
+        center.discovered = true
+        center.alerted = true
+
+        if center.key and G.P_CENTERS[center.key] then
+            G.P_CENTERS[center.key].discovered = true
+        end
+    end
+end
+
+-- makes the real card in the pack visible (hidden so it can't spoil the pull)
+local function show_pack_card()
+    local gacha = LTM_GACHA
+    if gacha.pack_shown then return end
+    gacha.pack_shown = true
+    if gacha.card then
+        discover_gacha_card(gacha.card)
+        gacha.card.states.visible = true
+        gacha.card:juice_up(0.8, 0.5)
+    end
+end
+
+local function draw_gacha(dt)
+    local gacha = LTM_GACHA
+    gacha.t = gacha.t + dt
+    local t = gacha.t
+    if t < 0 then return end
+
+    if not gacha.charged then
+        gacha.charged = true
+        play_sound('tarot1', 0.7, 0.6)
+        play_sound('timpani', 0.6, 0.5)
+    end
+
+    local width, height = love.graphics.getDimensions()
+    local cx, cy = width / 2, height * 0.42
+    local unit = math.min(width, height)
+    local total = gacha.hold_end + gacha.fade_len
+    local out_fade = 1 - clamp01((t - gacha.hold_end) / gacha.fade_len)
+    local dud = gacha.dud
+    local color = gacha.color
+    local charge_color = gacha.charge_color
+
+    local intensity = dud and 0 or 1
+
+    love.graphics.push('all')
+    love.graphics.origin()
+    love.graphics.setShader()
+
+    -- dim screen
+    love.graphics.setBlendMode('alpha')
+    love.graphics.setColor(0, 0, 0, 0.6 * clamp01(t / 0.4) * out_fade)
+    love.graphics.rectangle('fill', 0, 0, width, height)
+
+    if t < gacha.charge_end then
+        local progress = t / gacha.charge_end
+        local shake = (progress ^ 1.5) * unit * 0.012
+        local offset_x = (math.random() - 0.5) * 2 * shake
+        local offset_y = (math.random() - 0.5) * 2 * shake
+        local pulse = 1 + 0.08 * math.sin(t * (6 + 16 * progress))
+        love.graphics.setBlendMode('add')
+        for i = 1, 6 do
+            love.graphics.setColor(charge_color[1], charge_color[2] * 0.9, charge_color[3] * 0.8, 0.07 + 0.07 * progress)
+            love.graphics.circle('fill', cx + offset_x, cy + offset_y, unit * (0.03 + 0.14 * progress * progress) * (1 + i * 0.3) * pulse)
+        end
+        love.graphics.setColor(lerp(charge_color[1], 1, 0.6), lerp(charge_color[2], 1, 0.6), lerp(charge_color[3], 1, 0.6), 0.9 * progress)
+        love.graphics.circle('fill', cx + offset_x, cy + offset_y, unit * (0.015 + 0.035 * progress) * pulse)
+    else
+        ----------------------------------------------------------------- REVEAL
+        local reveal_t = t - gacha.charge_end
+
+        if not gacha.flashed then
+            gacha.flashed = true
+            if dud then
+                play_sound('cancel', 1, 0.6)
+                if G.ROOM then G.ROOM.jiggle = (G.ROOM.jiggle or 0) + 0.5 end
+            else
+                play_sound('holo1', 1.1, 0.9)
+                play_sound('gold_seal', 0.9, 0.7)
+                if G.ROOM then G.ROOM.jiggle = (G.ROOM.jiggle or 0) + 2 end
+            end
+            show_pack_card()
+        end
+
+        local grow = ease_out_cubic(clamp01(reveal_t / 0.45))
+
+        -- glow-only reveals (Mystery Glow) are smaller and weaker
+        local glow_size = gacha.glow_only and 0.55 or 1
+        local glow_alpha = gacha.glow_only and 0.4 or 1
+
+        -- glow
+        love.graphics.setBlendMode('add')
+        if not dud then
+            local ray_count = 14
+            local spin = reveal_t * 0.3
+            local ray_len = unit * 1.3 * grow * glow_size
+            local half_width = (math.pi / ray_count) * 0.5
+            for i = 0, ray_count - 1 do
+                local angle = spin + i * (2 * math.pi / ray_count)
+                love.graphics.setColor(color[1], color[2], color[3], 0.2 * out_fade * glow_alpha)
+                love.graphics.polygon('fill',
+                    cx, cy,
+                    cx + math.cos(angle - half_width) * ray_len, cy + math.sin(angle - half_width) * ray_len,
+                    cx + math.cos(angle + half_width) * ray_len, cy + math.sin(angle + half_width) * ray_len)
+            end
+            for i = 1, 5 do
+                love.graphics.setColor(color[1], color[2], color[3], 0.1 * out_fade * glow_alpha)
+                love.graphics.circle('fill', cx, cy, unit * (0.12 + i * 0.05) * grow * glow_size)
+            end
+
+            -- ring
+            local ring = clamp01(reveal_t / 0.6)
+            love.graphics.setLineWidth(math.max(1, unit * 0.012 * (1 - ring)))
+            love.graphics.setColor(lerp(color[1], 1, 0.4), lerp(color[2], 1, 0.4), lerp(color[3], 1, 0.4), (1 - ring) * out_fade * glow_alpha)
+            love.graphics.circle('line', cx, cy, unit * 1.0 * glow_size * ease_out_cubic(ring))
+
+            -- sparks
+            for i = 1, 40 do
+                local angle = i * 2.39996
+                local speed = unit * (0.25 + 0.45 * ((i * 37) % 10) / 10) * glow_size
+                local distance = speed * ease_out_cubic(clamp01(reveal_t / 1.6))
+                local spark_alpha = 0.85 * out_fade * (1 - clamp01(reveal_t / 2.4)) * glow_alpha
+                love.graphics.setColor(lerp(color[1], 1, 0.3), lerp(color[2], 1, 0.3), lerp(color[3], 1, 0.3), spark_alpha)
+                love.graphics.circle('fill', cx + math.cos(angle) * distance, cy + math.sin(angle) * distance, unit * 0.004 * (1 + (i % 3)))
+            end
+        end
+
+        -- ghost text (skipped for glow-only reveals)
+        love.graphics.setBlendMode('alpha')
+        if not dud and not gacha.glow_only then
+            local font = get_font()
+            local ghost = gacha.title_text .. '   '
+            local ghost_px = unit * 0.2
+            local ghost_width = font:getWidth(ghost) * (ghost_px / 64)
+            local ghost_x = -((reveal_t * unit * 0.25) % ghost_width)
+            local ghost_alpha = 0.1 * clamp01(reveal_t / 0.4) * out_fade
+            while ghost_x < width do
+                draw_text(ghost, ghost_x, cy + unit * 0.12, ghost_px, color[1], color[2], color[3], ghost_alpha, false)
+                ghost_x = ghost_x + ghost_width
+            end
+        end
+
+        -- card shows up
+        local pop = ease_out_back(clamp01(reveal_t / 0.5))
+        local bob = dud and 0 or math.sin(t * 2.2) * unit * 0.01
+        local droop = dud and (0.12 * ease_out_cubic(clamp01((reveal_t - 0.2) / 0.4))) or 0
+        local shake_amount = dud and (1 - clamp01(reveal_t / 0.4)) or 0
+        local shake_x = (math.random() - 0.5) * unit * 0.02 * shake_amount
+        local card_height = unit * 0.32 * pop * (1 - droop)
+        local card_alpha = clamp01(reveal_t / 0.15) * out_fade
+        if not draw_card_sprite(gacha.card, cx + shake_x, cy + bob, card_height, card_alpha) then
+            love.graphics.setColor(color[1], color[2], color[3], card_alpha)
+            love.graphics.circle('fill', cx + shake_x, cy + bob, card_height * 0.4)
+        end
+
+        -- banner (text, or just a small glow band for glow-only reveals)
+        local slide = 1 - ease_out_cubic(clamp01((reveal_t - 0.3) / 0.5))
+        local text_alpha = clamp01((reveal_t - 0.3) / 0.3) * out_fade
+        local text_x = cx - slide * width * 0.5
+        if gacha.glow_only then
+            -- "YOU FOUND" on top, a small glow where the title would be
+            draw_text(gacha.top_text, text_x, cy + unit * 0.2, unit * 0.04, 1, 0.95, 0.8, text_alpha, true)
+            local glow_y = cy + unit * 0.29
+            love.graphics.setBlendMode('add')
+            for i = 1, 6 do
+                love.graphics.setColor(color[1], color[2], color[3], 0.06 * text_alpha)
+                love.graphics.ellipse('fill', text_x, glow_y,
+                    unit * (0.09 + 0.03 * i), unit * (0.02 + 0.008 * i))
+            end
+            love.graphics.setColor(1, 0.95, 0.75, 0.3 * text_alpha)
+            love.graphics.ellipse('fill', text_x, glow_y, unit * 0.12, unit * 0.012)
+            love.graphics.setBlendMode('alpha')
+        else
+            draw_text(gacha.top_text, text_x, cy + unit * 0.2, unit * 0.04, 1, 0.95, 0.8, text_alpha, true)
+            draw_text(gacha.title_text, text_x, cy + unit * 0.25, unit * 0.075, color[1], color[2], color[3], text_alpha, true)
+        end
+
+        -- opening flash
+        local flash = (1 - clamp01(reveal_t / 0.5)) * (dud and 0.35 or 1)
+        if gacha.glow_only then flash = flash * 0.4 end
+        if flash > 0 then
+            love.graphics.setColor(1, 0.97, 0.85, flash)
+            love.graphics.rectangle('fill', 0, 0, width, height)
+        end
+    end
+
+    love.graphics.pop()
+
+    if t >= total then
+        gacha.active = false
+        if gacha.card then gacha.card.states.visible = true end
+        gacha.card = nil
+        G.CONTROLLER.locks.ltm_gacha = nil
+    end
+end
+
+function LTM_start_gacha(card, opts)
+    local gacha = LTM_GACHA
+    if gacha.active then return end
+    opts = opts or {}
+
+    gacha.top_text = opts.top_text or 'YOU FOUND'
+    gacha.title_text = opts.title_text or 'PIRATE SHOP ACCESS'
+    gacha.color = opts.color or {1, 0.78, 0.25}
+    gacha.charge_color = opts.charge_color or {1, 0.78, 0.25}
+    gacha.dud = opts.dud and true or false
+    gacha.glow_only = opts.glow_only and true or false
+    gacha.hold_end = gacha.charge_end + (gacha.dud and 2.2 or 3.3)
+
+    gacha.active = true
+    gacha.t = -gacha.start_delay
+    gacha.card = card
+    gacha.flashed = false
+    gacha.charged = false
+    gacha.pack_shown = false
+    card.states.visible = false
+    G.CONTROLLER.locks.ltm_gacha = true
+end
+
+function LTM_gacha_update(card, opts)
+    if card.area == G.pack_cards and not card.ability.ltm_gacha_done then
+        if LTM_GACHA.active then
+            card.states.visible = false
+        else
+            card.ability.ltm_gacha_done = true
+            LTM_start_gacha(card, opts)
+        end
+    end
+    if LTM_GACHA.card == card and not LTM_GACHA.pack_shown then
+        card.states.visible = false
+    end
+end
+
+if not LTM_GACHA_HOOKED then
+    LTM_GACHA_HOOKED = true
+    local love_draw_ref = love.draw
+    love.draw = function(...)
+        love_draw_ref(...)
+        if LTM_GACHA.active then
+            draw_gacha(love.timer.getDelta())
+        end
+    end
+end
+
+----------------------------------------------
+-----------TREASURE POOL----------------------
+
+SMODS.ObjectType {
+    key = 'Treasure',
+    cards = {},
+}
+
+----------------------------------------------
+-----------PIRATE SHOP TOKEN CODE BEGIN----------------------
+
+do
+    local upd = Game.update
+
+    function Game:update(dt)
+        upd(self, dt)
+
+        -- APPLY DISCOUNT
+        if G.STATE == G.STATES.SHOP and (G.GAME.FreeShops or 0) >= 1 then
+            local shop_areas = {G.shop_booster, G.shop_vouchers, G.shop_jokers}
+            for _, area in ipairs(shop_areas) do
+                if area and area.cards then
+                    for _, card in ipairs(area.cards) do
+                        card.cost = 0
+                        card.discounted = true
+                    end
+                end
+            end
+        end
+    end
+end
+
+SMODS.Consumable {
+    key = 'LTMPirate',
+    set = 'LTMConsumableType',
+    atlas = 'Jokers',
+    pos = {x = 0, y = 77},
+    cost = 1000,
+    pools = {Treasure = true},
+    loc_txt = {
+        name = 'Pirate Shop Token',
+        text = {
+            'This {C:green}Shop{} and the next {C:attention}#1#{} {C:green}Shops{}',
+            'are completely {C:attention}Free{}',
+        }
+    },
+
+    config = {
+        extra = {
+            shops = 15,
+        }
+    },
+    hidden = true,
+    soul_set = "LTMConsumableType",
+    soul_rate = 1 / 137500,
+
+    loc_vars = function(self, info_queue, card)
+        return {
+            vars = {
+                card.ability.extra.shops - 1,
+            }
+        }
+    end,
+
+    update = function(self, card, dt)
+        LTM_gacha_update(card, {
+            top_text = 'YOU FOUND',
+            title_text = 'PIRATE SHOP ACCESS',
+            color = {1, 0.78, 0.25},
+        })
+		if card.area == G.pack_cards and card.ability.ltm_gacha_done and card.states.visible then
+			check_for_unlock({ type = "ach_pirate" })
+		end
+    end,
+
+    can_use = function(self, card)
+        return true
+    end,
+
+    use = function(self, card, area, copier)
+        G.GAME.ltms_spent = (G.GAME.ltms_spent or 0) + 1000
+        G.GAME.FreeShops = (G.GAME.FreeShops or 0) + card.ability.extra.shops
+    end,
+}
+
+----------------------------------------------
+-----------PIRATE SHOP TOKEN CODE END----------------------
+
+----------------------------------------------
+-----------SPRITE LOCATOR CODE BEGIN----------------------
+
+SMODS.Consumable {
+    key = 'LTMSpriteLocator',
+    set = 'LTMConsumableType',
+    atlas = 'Jokers',
+    pos = {x = 1, y = 77},
+    cost = 1,
+    pools = {Treasure = true},
+    loc_txt = {
+        name = 'Sprite Locator',
+        text = {
+            'Gain {C:attention}#1#{} Sprite Chests',
+            '{C:inactive}(No need to have room)',
+        }
+    },
+
+    config = {
+        extra = {
+            cards = 2,
+        }
+    },
+    hidden = true,
+    soul_set = "LTMConsumableType",
+    soul_rate = 1 / 127,
+
+    loc_vars = function(self, info_queue, card)
+        info_queue[#info_queue + 1] = G.P_CENTERS.c_fn_LTMSpriteChest
+        return {
+            vars = {
+                card.ability.extra.cards,
+            }
+        }
+    end,
+
+    update = function(self, card, dt)
+        LTM_gacha_update(card, {
+            top_text = 'YOU FOUND',
+            title_text = 'SPRITE LOCATOR',
+            color = {0.6, 0.7, 0.85},
+            dud = true,
+        })
+    end,
+
+    can_use = function(self, card)
+        return true
+    end,
+
+    use = function(self, card, area, copier)
+        G.GAME.ltms_spent = (G.GAME.ltms_spent or 0) + 1
+        G.E_MANAGER:add_event(Event({
+            trigger = 'after',
+            delay = 0.1,
+            func = function()
+                local chests_to_create = card.ability.extra.cards
+                for _ = 1, chests_to_create do
+                    local tarot_cards = {
+                        'c_fn_LTMSpriteChest', 'c_fn_LTMSpriteChest', 'c_fn_LTMSpriteChest',
+                    }
+                    local random_card_id = tarot_cards[math.random(1, #tarot_cards)]
+                    local _card = create_card('Tarot', G.consumeables, nil, nil, nil, nil, random_card_id)
+                    _card:add_to_deck()
+                    G.consumeables:emplace(_card)
+                end
+                return true
+            end
+        }))
+    end,
+}
+
+----------------------------------------------
+-----------SPRITE LOCATOR CODE END----------------------
+
+----------------------------------------------
+-----------LUCKY LOCATOR CODE BEGIN----------------------
+
+SMODS.Consumable {
+    key = 'LTMLuckyLocator',
+    set = 'LTMConsumableType',
+    atlas = 'Jokers',
+    pos = {x = 2, y = 77},
+    cost = 1,
+    pools = {Treasure = true},
+    loc_txt = {
+        name = 'Lucky Locator',
+        text = {
+            'Summon an {C:attention}undiscovered{} Sprite Joker',
+            'or a Random {C:red}Rare{} Sprite if all are {C:attention}discovered{}',
+            '{C:inactive}(No need to have room)',
+        }
+    },
+
+    config = {
+        extra = {}
+    },
+    hidden = true,
+    soul_set = "LTMConsumableType",
+    soul_rate = 1 / 127,
+
+    loc_vars = function(self, info_queue, card)
+        return {vars = {}}
+    end,
+
+    update = function(self, card, dt)
+        LTM_gacha_update(card, {
+            top_text = 'YOU FOUND',
+            title_text = 'LUCKY LOCATOR',
+            color = {0.6, 0.7, 0.85},
+            dud = true,
+        })
+    end,
+
+    can_use = function(self, card)
+        return true
+    end,
+
+    use = function(self, card, area, copier)
+        G.GAME.ltms_spent = (G.GAME.ltms_spent or 0) + 3
+
+        local undiscovered_sprites = {}
+        local rare_sprites = {}
+        local all_sprites = {}
+
+        if G.P_CENTER_POOLS and G.P_CENTER_POOLS.Joker then
+            for _, center in ipairs(G.P_CENTER_POOLS.Joker) do
+                if center.pools and center.pools["Sprite"] then
+                    table.insert(all_sprites, center.key)
+                    if not center.discovered then
+                        table.insert(undiscovered_sprites, center.key)
+                    end
+                    if (center.rarity or 1) == 3 then
+                        table.insert(rare_sprites, center.key)
+                    end
+                end
+            end
+        end
+
+        local pool = undiscovered_sprites
+        if #pool == 0 then pool = rare_sprites end
+        if #pool == 0 then pool = all_sprites end
+
+        if #pool > 0 then
+            local chosen_sprite = pool[math.floor(pseudorandom('ltm_lucky_locator') * #pool) + 1]
+            G.E_MANAGER:add_event(Event({
+                trigger = 'after',
+                delay = 0.1,
+                func = function()
+                    SMODS.add_card({set = 'Joker', key = chosen_sprite, area = G.jokers})
+                    return true
+                end
+            }))
+        end
+    end,
+}
+
+----------------------------------------------
+-----------LUCKY LOCATOR CODE END----------------------
+
+SMODS.Consumable {
+    key = 'LTMPortableExtractor',
+    set = 'LTMConsumableType',
+    atlas = 'Jokers',
+    pos = {x = 4, y = 77},
+    cost = 1,
+    pools = {Treasure = true},
+    loc_txt = {
+        name = 'Portable Extractor',
+        text = {
+            '{C:money}Sell{} up to {C:attention}#1#{} selected Jokers',
+            'for {X:attention,C:white}#2#X{} their {C:money}sell value{}',
+        }
+    },
+
+    config = {
+        extra = {
+            max_highlighted = 1, 
+            mult = 10
+        }
+    },
+    hidden = true,
+    soul_set = "LTMConsumableType",
+    soul_rate = 1 / 127,
+
+    loc_vars = function(self, info_queue, card)
+        return {
+            vars = {
+                card.ability.extra.max_highlighted,
+                card.ability.extra.mult
+            }
+        }
+    end,
+
+    update = function(self, card, dt)
+        LTM_gacha_update(card, {
+            top_text = 'YOU FOUND',
+            title_text = 'PORTABLE EXTRACTOR',
+            color = {0.6, 0.7, 0.85},
+            dud = true,
+        })
+    end,
+
+    can_use = function(self, card)
+        return G.jokers and #G.jokers.highlighted > 0 and #G.jokers.highlighted <= card.ability.extra.max_highlighted
+    end,
+
+    use = function(self, card, area, copier)
+        G.GAME.ltms_spent = (G.GAME.ltms_spent or 0) + 3
+
+        local total_payout = 0
+        local jokers_to_sell = {}
+
+        for _, joker in ipairs(G.jokers.highlighted) do
+            total_payout = total_payout + (joker.sell_cost * card.ability.extra.mult)
+            table.insert(jokers_to_sell, joker)
+        end
+
+        G.E_MANAGER:add_event(Event({
+            trigger = 'after',
+            delay = 0.2,
+            func = function()
+                play_sound('coin2')
+                card:juice_up(0.3, 0.5)
+                ease_dollars(total_payout)
+                
+                for _, joker in ipairs(jokers_to_sell) do
+                    joker:calculate_joker({selling_self = true})
+                end
+                
+                SMODS.destroy_cards(jokers_to_sell)
+                return true
+            end
+        }))
+    end,
+}
+
+----------------------------------------------
+-----------PLACEHOLDER CHEST CODE BEGIN----------------------
+
+LTM_PLACEHOLDER_CHEST_LAYERS = {
+    {1, 0.78, 0.25, 0.14},
+    {1, 0.78, 0.25, 0.22},
+    {1, 0.85, 0.42, 0.34},
+    {1, 0.95, 0.75, 0.55},
+}
+
+local function ltm_make_glow_name_box()
+    local c = LTM_PLACEHOLDER_CHEST_LAYERS
+    return {
+        n = G.UIT.R,
+        config = {
+            align = 'cm',
+            padding = 0.05,
+            colour = {0, 0, 0, 0},
+        },
+        nodes = {
+            {
+                n = G.UIT.C,
+                config = {
+                    align = 'cm',
+                    padding = 0.07,
+                    r = 0.16,
+                    colour = c[1],
+                },
+                nodes = {
+                    {
+                        n = G.UIT.C,
+                        config = {
+                            align = 'cm',
+                            padding = 0.07,
+                            r = 0.14,
+                            colour = c[2],
+                        },
+                        nodes = {
+                            {
+                                n = G.UIT.C,
+                                config = {
+                                    align = 'cm',
+                                    padding = 0.06,
+                                    r = 0.12,
+                                    colour = c[3],
+                                },
+                                nodes = {
+                                    {
+                                        n = G.UIT.C,
+                                        config = {
+                                            align = 'cm',
+                                            minw = 1.75,
+                                            minh = 0.24,
+                                            r = 0.1,
+                                            colour = c[4],
+                                        },
+                                        nodes = {}
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+end
+
+SMODS.Consumable {
+    key = 'LTMPHChest',
+    set = 'LTMConsumableType',
+    atlas = 'Jokers',
+    pos = {x = 3, y = 77},
+    cost = 1,
+
+    loc_txt = {
+        name = '',
+        text = {
+            '[TREASURE]',
+        }
+    },
+
+    hidden = true,
+    soul_set = "LTMConsumableType",
+    soul_rate = 1 / 500,
+
+    loc_vars = function(self, info_queue, card)
+        return {vars = {}}
+    end,
+
+    generate_ui = function(self, info_queue, card, desc_nodes, specific_vars, full_UI_table)
+        SMODS.Consumable.super.generate_ui(self, info_queue, card, desc_nodes, specific_vars, full_UI_table)
+
+        if full_UI_table then
+            full_UI_table.name = { ltm_make_glow_name_box() }
+        end
+    end,
+
+    update = function(self, card, dt)
+        local t = (G.TIMERS and G.TIMERS.REAL) or 0
+        local wave = 0.8 + 0.2 * math.sin(t * 4)
+
+        LTM_PLACEHOLDER_CHEST_LAYERS[1][4] = 0.14 * wave
+        LTM_PLACEHOLDER_CHEST_LAYERS[2][4] = 0.24 * wave
+        LTM_PLACEHOLDER_CHEST_LAYERS[3][4] = 0.38 * wave
+        LTM_PLACEHOLDER_CHEST_LAYERS[4][4] = 0.58 * wave
+
+        LTM_gacha_update(card, {
+            glow_only = true,
+            color = {1, 0.78, 0.25},
+            dud = true,
+        })
+    end,
+
+    can_use = function(self, card)
+        return true
+    end,
+
+    use = function(self, card, area, copier)
+        G.GAME.ltms_spent = (G.GAME.ltms_spent or 0) + 1
+
+        local entries = {}
+        local total_weight = 0
+        for _, center in ipairs(G.P_CENTER_POOLS.Treasure or {}) do
+            local weight = center.soul_rate or (1 / 127)
+            if weight > 0 then
+                total_weight = total_weight + weight
+                entries[#entries + 1] = { key = center.key, weight = weight }
+            end
+        end
+        if #entries == 0 then return end
+
+        local roll = pseudorandom('ltm_PLACEHOLDER_CHEST') * total_weight
+        local running_weight = 0
+        local chosen_key = entries[#entries].key
+        for _, entry in ipairs(entries) do
+            running_weight = running_weight + entry.weight
+            if roll <= running_weight then
+                chosen_key = entry.key
+                break
+            end
+        end
+
+        G.E_MANAGER:add_event(Event({
+            trigger = 'after',
+            delay = 0.1,
+            func = function()
+                SMODS.add_card({
+                    key = chosen_key,
+                    area = G.consumeables
+                })
+                return true
+            end
+        }))
+    end,
+}
+----------------------------------------------
+-----------PLACEHOLDER CHEST CODE END----------------------
+
+----------------------------------------------
+-----------SNOWBALL CODE BEGIN----------------------
+
+SMODS.Consumable{
+    key = 'LTMSnowball',
+    set = 'LTMConsumableType',
+    atlas = 'Jokers',
+    pos = {x = 1, y = 78},
+    config = {
+        extra = {
+            chips = 30,
+        }
+    },
+
+    loc_txt = {
+        name = 'Snowball',
+        text = {
+            "{C:chips}+#1#{} Chips every hand",
+        }
+    },
+
+    loc_vars = function(self, info_queue, card)
+		info_queue[#info_queue+1] = {key = 'fn_Frostnite', set = 'Other', vars = { "Frostnite" }}
+        return {
+            vars = {
+                card.ability.extra.chips,
+                G.GAME.snowball_chips or 0
+            }
+        }
+    end,
+	
+	in_pool = function(self)
+        local now = os.date("*t")
+        return now.month == 12
+    end,
+
+    can_use = function(self, card)
+        return true
+    end,
+
+    use = function(self, card, area, copier)
+        G.GAME.ltms_spent = (G.GAME.ltms_spent or 0) + 3
+
+        G.E_MANAGER:add_event(Event({
+            trigger = 'after',
+            delay = 0.1,
+            func = function()
+                card:juice_up(0.6, 0.4)
+
+                G.GAME.snowball_chips = (G.GAME.snowball_chips or 0) + card.ability.extra.chips
+
+                local has_voucher = false
+                if G.vouchers and G.vouchers.cards then
+                    for _, v in ipairs(G.vouchers.cards) do
+                        if v.config.center.key == 'c_fn_LTMSnowball' then
+                            has_voucher = true
+                            break
+                        end
+                    end
+                end
+
+                if not has_voucher then
+                    local _card = create_card('Voucher', G.vouchers, nil, nil, nil, nil, 'c_fn_LTMSnowball')
+                    _card:add_to_deck()
+                    G.vouchers:emplace(_card)
+                end
+
+                return true
+            end
+        }))
+    end,
+
+    calculate = function(self, card, context)
+        if card.area == G.vouchers and context.joker_main then
+            if G.GAME.snowball_chips and G.GAME.snowball_chips > 0 then
+                return {
+                    chips = G.GAME.snowball_chips
+                }
+            end
+        end
+    end,
+}
+
+----------------------------------------------
+-----------SNOWBALL CODE END----------------------
+
+----------------------------------------------
+------------SNEAKY SNOWMAN CODE BEGIN----------------------
+
+local function shop_areas()
+    return {
+        { name = 'jokers',   area = G.shop_jokers },
+        { name = 'vouchers', area = G.shop_vouchers },
+        { name = 'boosters', area = G.shop_booster },
+    }
+end
+
+local function is_shop_area(area)
+    return area ~= nil and (area == G.shop_jokers or area == G.shop_vouchers or area == G.shop_booster)
+end
+
+local function is_shop_deck()
+    local back = G.GAME and G.GAME.selected_back
+    return back and back.effect and back.effect.center
+        and back.effect.center.key == 'b_fn_ShopDeck'
+end
+
+local function selected_offers(ignore)
+    local offers = {}
+    for _, entry in ipairs(shop_areas()) do
+        for _, offer in ipairs(entry.area and entry.area.highlighted or {}) do
+            if offer ~= ignore and not offer.ability.fn_ShopFrozen then
+                offers[#offers + 1] = offer
+            end
+        end
+    end
+    return offers
+end
+
+local add_to_highlighted_ref = CardArea.add_to_highlighted
+function CardArea:add_to_highlighted(card, silent)
+    if is_shop_area(self) then
+        self.highlighted[#self.highlighted + 1] = card
+        card:highlight(true)
+        if not silent then play_sound('cardSlide1') end
+        return
+    end
+    return add_to_highlighted_ref(self, card, silent)
+end
+
+local function swap_in(area, frozen)
+    local key = frozen.config.center.key
+    local victim
+
+    if area == G.shop_vouchers then
+        for _, c in ipairs(area.cards) do
+            if not c.ability.fn_ShopFrozen and c.config.center.key == key then victim = c end
+        end
+    end
+
+    if not victim then
+        for i = #area.cards, 1, -1 do
+            local c = area.cards[i]
+            if not c.ability.fn_ShopFrozen and not c.edition and not c.ability.couponed then
+                victim = c
+                break
+            end
+        end
+    end
+    if not victim then
+        for i = #area.cards, 1, -1 do
+            if not area.cards[i].ability.fn_ShopFrozen then
+                victim = area.cards[i]
+                break
+            end
+        end
+    end
+
+    if victim then
+        if area == G.shop_booster then
+            frozen.ability.booster_pos = victim.ability.booster_pos
+        end
+        area:remove_card(victim)
+        victim:remove()
+    end
+
+    if area == G.shop_booster and frozen.ability.booster_pos and G.GAME.current_round.used_packs then
+        G.GAME.current_round.used_packs[frozen.ability.booster_pos] = key
+    end
+
+    if frozen.ability.set ~= 'Booster' and frozen.ability.set ~= 'Voucher' then
+        G.GAME.used_jokers[key] = true
+    end
+
+    area:emplace(frozen)
+end
+
+local toggle_shop_ref = G.FUNCS.toggle_shop
+function G.FUNCS.toggle_shop(e)
+    if G.shop then
+        local saved = {}
+        for _, entry in ipairs(shop_areas()) do
+            for _, offer in ipairs(entry.area and entry.area.cards or {}) do
+                if offer.ability.fn_ShopFrozen then
+                    saved[#saved + 1] = { area = entry.name, data = copy_table(offer:save()) }
+                end
+            end
+        end
+        G.GAME.fn_frozen_shop = #saved > 0 and saved or nil
+    end
+    return toggle_shop_ref(e)
+end
+
+local function become(offer, data)
+    local old_key = offer.config.center.key
+    local booster_pos = offer.ability.booster_pos
+
+    for _, name in ipairs({ 'center', 'front', 'floating_sprite' }) do
+        if offer.children[name] then
+            offer.children[name]:remove()
+            offer.children[name] = nil
+        end
+    end
+
+    G.GAME.used_jokers[old_key] = nil
+    offer:load(copy_table(data))
+    offer.ability.booster_pos = booster_pos or offer.ability.booster_pos
+    offer.ability.fn_ShopFrozen = nil -- thaws on arrival
+    offer:set_cost()
+
+    local set = offer.ability.set
+    if set ~= 'Booster' and set ~= 'Voucher' then
+        G.GAME.used_jokers[offer.config.center.key] = true
+    end
+end
+
+local emplace_ref = CardArea.emplace
+function CardArea:emplace(card, ...)
+    local saved = G.GAME and G.GAME.fn_frozen_shop
+    if saved and is_shop_area(self) and not card.temp_edition
+        and not (card.ability and card.ability.couponed) then
+        for _, entry in ipairs(shop_areas()) do
+            if entry.area == self then
+                for i, item in ipairs(saved) do
+                    if item.area == entry.name and G.P_CENTERS[item.data.save_fields.center] then
+                        become(card, item.data)
+                        table.remove(saved, i)
+                        break
+                    end
+                end
+            end
+        end
+    end
+    return emplace_ref(self, card, ...)
+end
+
+local function restore_frozen_shop()
+    if not G.GAME.fn_frozen_shop then return end
+
+    G.E_MANAGER:add_event(Event({
+        func = function()
+            local saved = G.GAME.fn_frozen_shop or {}
+            G.GAME.fn_frozen_shop = nil
+
+            local areas = {}
+            for _, entry in ipairs(shop_areas()) do areas[entry.name] = entry.area end
+
+            for _, item in ipairs(saved) do
+                local area = areas[item.area]
+                if area and G.P_CENTERS[item.data.save_fields.center] then
+                    local offer = Card(area.T.x + area.T.w / 2, area.T.y, G.CARD_W, G.CARD_H,
+                        G.P_CARDS.empty, G.P_CENTERS.c_base,
+                        { bypass_discovery_center = true, bypass_discovery_ui = true })
+                    become(offer, item.data)
+                    swap_in(area, offer)
+                    local ui_type = (item.area == 'vouchers' and 'Voucher')
+                        or (item.area == 'boosters' and 'Booster') or nil
+                    create_shop_card_ui(offer, ui_type, area)
+                    offer:start_materialize()
+                end
+            end
+
+            for _, pack in ipairs(G.shop_booster and G.shop_booster.cards or {}) do
+                if pack.ability.booster_pos and G.GAME.current_round.used_packs then
+                    G.GAME.current_round.used_packs[pack.ability.booster_pos] = pack.config.center.key
+                end
+            end
+
+            save_run()
+            return true
+        end
+    }))
+end
+
+local calculate_context_ref = SMODS.calculate_context
+function SMODS.calculate_context(context, ...)
+    if context.starting_shop then restore_frozen_shop() end
+    return calculate_context_ref(context, ...)
+end
+
+local reroll_shop_ref = G.FUNCS.reroll_shop
+function G.FUNCS.reroll_shop(e)
+    local held = {}
+    for _, entry in ipairs(shop_areas()) do
+        if entry.area and (entry.name == 'jokers' or is_shop_deck()) then
+            for i = #entry.area.cards, 1, -1 do
+                local offer = entry.area.cards[i]
+                if offer.ability.fn_ShopFrozen then
+                    table.insert(held, 1, { area = entry.area, card = entry.area:remove_card(offer) })
+                end
+            end
+        end
+    end
+
+    reroll_shop_ref(e)
+
+    if #held > 0 then
+        G.E_MANAGER:add_event(Event({
+            func = function()
+                for _, item in ipairs(held) do swap_in(item.area, item.card) end
+                save_run()
+                return true
+            end
+        }))
+    end
+end
+
+-- Frozen visual in the shop
+local card_draw_ref = Card.draw
+function Card:draw(layer)
+    card_draw_ref(self, layer)
+
+    if self.ability and self.ability.fn_ShopFrozen and is_shop_area(self.area)
+        and (layer == 'card' or layer == 'both' or layer == nil) then
+        if self.children.center then
+            self.children.center:draw_shader('fn_frozen', nil, self.ARGS.send_to_shader)
+        end
+        if self.children.front and self.ability.set ~= 'Joker' then
+            self.children.front:draw_shader('fn_frozen', nil, self.ARGS.send_to_shader)
+        end
+    end
+end
+
+local generate_card_ui_ref = generate_card_ui
+function generate_card_ui(_c, full_UI_table, specific_vars, card_type, badges, hide_desc, main_start, main_end, card, ...)
+    local ret = generate_card_ui_ref(_c, full_UI_table, specific_vars, card_type, badges, hide_desc, main_start, main_end, card, ...)
+
+    if card and card.ability and card.ability.fn_ShopFrozen and is_shop_area(card.area)
+        and ret and ret.info then
+        generate_card_ui({ key = 'fn_ShopFrozen', set = 'Other' }, ret)
+    end
+
+    return ret
+end
+
+
+SMODS.Consumable {
+    key = 'LTMSneakySnowman',
+    set = 'LTMConsumableType',
+    atlas = 'Jokers',
+    pos = { x = 0, y = 79 },
+    cost = 4,
+    loc_txt = {
+        name = 'Sneaky Snowman',
+        text = {
+            '{C:blue}Freezes{} up to {C:attention}#1#{} selected {C:green}Shop{} offers',
+            '{C:blue}Frozen{} offers stay for the {C:attention}next{} {C:green}Shop{}',
+        },
+    },
+    config = { extra = { max_frozen = 5 } },
+
+    loc_vars = function(self, info_queue, card)
+		info_queue[#info_queue+1] = {key = 'fn_Frostnite', set = 'Other', vars = { "Frostnite" }}
+        return { vars = { card.ability.extra.max_frozen } }
+    end,
+	
+	in_pool = function(self)
+        local now = os.date("*t")
+        return now.month == 12
+    end,
+
+    can_use = function(self, card)
+        return G.STATE == G.STATES.SHOP and G.shop ~= nil and #selected_offers(card) > 0
+            and #selected_offers(card) <= card.ability.extra.max_frozen
+    end,
+
+    use = function(self, card, area, copier)
+        local chosen = selected_offers(card)
+
+        for _, entry in ipairs(shop_areas()) do
+            if entry.area then entry.area:unhighlight_all() end
+        end
+
+        for _, offer in ipairs(chosen) do
+			offer.ability.fn_ShopFrozen = true
+            offer:juice_up(0.6, 0.6)
+        end
+
+        if config.sfx ~= false then
+			play_sound("fn_ice")
+        end
+    end,
+}
+
+----------------------------------------------
+------------SNEAKY SNOWMAN CODE END----------------------
+
+----------------------------------------------
+------------BETTER VOUCHER UI CODE BEGIN----------------------
+
+local PER_ROW = 4
+local ROWS = 2
+
+-- Redeemed vouchers, grouped by the first voucher in their requires chain
+local function redeemed_voucher_groups()
+    local groups, by_root = {}, {}
+    for _, center in ipairs(G.P_CENTER_POOLS.Voucher) do
+        if G.GAME.used_vouchers[center.key] then
+            local root, seen = center, {}
+            while root.requires and G.P_CENTERS[root.requires[1]] and not seen[root.key] do
+                seen[root.key] = true
+                root = G.P_CENTERS[root.requires[1]]
+            end
+            if not by_root[root.key] then
+                by_root[root.key] = {}
+                groups[#groups + 1] = by_root[root.key]
+            end
+            table.insert(by_root[root.key], center)
+        end
+    end
+    return groups
+end
+
+G.FUNCS.fn_voucher_page = function(args)
+    if not args or not args.cycle_config then return end
+    local groups = redeemed_voucher_groups()
+    local offset = (args.cycle_config.current_option - 1) * PER_ROW * ROWS
+    local silent = false
+
+    for i, area in ipairs(G.fn_voucher_areas) do
+        for j = #area.cards, 1, -1 do
+            local old = area:remove_card(area.cards[j])
+            old:remove()
+        end
+        for _, center in ipairs(groups[offset + i] or {}) do
+            local card = Card(area.T.x + area.T.w/2, area.T.y, G.CARD_W, G.CARD_H, nil, center,
+                { bypass_discovery_center = true, bypass_discovery_ui = true, bypass_lock = true })
+            card.ability.order = center.order
+            card:start_materialize(nil, silent)
+            silent = true
+            area:emplace(card)
+        end
+    end
+end
+
+function G.UIDEF.used_vouchers()
+    local groups = redeemed_voucher_groups()
+    if #groups == 0 then
+        return {n=G.UIT.ROOT, config={align = "cm", colour = G.C.CLEAR}, nodes={
+            {n=G.UIT.O, config={object = DynaText({string = {localize('ph_no_vouchers')}, colours = {G.C.UI.TEXT_LIGHT}, bump = true, scale = 0.6})}}
+        }}
+    end
+
+    local per_page = PER_ROW * ROWS
+    local rows = {}
+    G.fn_voucher_areas = {}
+    for i = 1, math.min(#groups, per_page) do
+        local area = CardArea(G.ROOM.T.x + 0.2*G.ROOM.T.w/2, G.ROOM.T.h, 1.33*G.CARD_W, 1.07*G.CARD_H,
+            { card_limit = 2, type = 'voucher', highlight_limit = 0 })
+        G.fn_voucher_areas[i] = area
+        local r = math.ceil(i / PER_ROW)
+        rows[r] = rows[r] or {n=G.UIT.R, config={align = "cm", padding = 0, no_fill = true}, nodes={}}
+        table.insert(rows[r].nodes, {n=G.UIT.C, config={align = "cm", padding = 0, no_fill = true}, nodes={
+            {n=G.UIT.O, config={object = area}}
+        }})
+    end
+    G.FUNCS.fn_voucher_page({ cycle_config = { current_option = 1 } })
+
+    local nodes = {
+        {n=G.UIT.R, config={align = "cm"}, nodes={
+            {n=G.UIT.O, config={object = DynaText({string = {localize('ph_vouchers_redeemed')}, colours = {G.C.UI.TEXT_LIGHT}, bump = true, scale = 0.6})}}
+        }},
+        {n=G.UIT.R, config={align = "cm", minh = 0.5}, nodes={}},
+        {n=G.UIT.R, config={align = "cm", colour = G.C.BLACK, r = 1, padding = 0.15, emboss = 0.05}, nodes={
+            {n=G.UIT.R, config={align = "cm"}, nodes=rows},
+        }},
+    }
+
+    local pages = math.ceil(#groups / per_page)
+    if pages > 1 then
+        local options = {}
+        for i = 1, pages do
+            options[i] = localize('k_page') .. ' ' .. i .. '/' .. pages
+        end
+        nodes[#nodes + 1] = {n=G.UIT.R, config={align = "cm"}, nodes={
+            create_option_cycle({ options = options, w = 4.5, cycle_shoulders = true, opt_callback = 'fn_voucher_page',
+                current_option = 1, colour = G.C.RED, no_pips = true, focus_args = { snap_to = true, nav = 'wide' } })
+        }}
+    end
+
+    return {n=G.UIT.ROOT, config={align = "cm", colour = G.C.CLEAR}, nodes=nodes}
+end
+----------------------------------------------
+------------BETTER VOUCHER UI CODE END----------------------
 
 ----------------------------------------------
 ------------DUMPSTER DIVER CODE BEGIN----------------------
@@ -28480,6 +31380,7 @@ SMODS.Voucher {
 ------------RIFTJECTOR SEAT CODE BEGIN----------------------
 
 
+do
 local dissolveref = Card.start_dissolve
 function Card:start_dissolve(dissolve_colours, silent, dissolve_time_fac, no_juice)
 	dissolveref(self, dissolve_colours, silent, dissolve_time_fac, no_juice)
@@ -28489,6 +31390,7 @@ function Card:start_dissolve(dissolve_colours, silent, dissolve_time_fac, no_jui
 			return true
 		end,
 	}))
+end
 end
 
 function Fortlatro.update_used_vouchers()
@@ -29177,6 +32079,7 @@ SMODS.Voucher{
 }
 
 -- Ensure G.GAME.ltm_choices / regular_choices exist at 0 on game start/load
+do
 local igo = Game.init_game_object
 function Game:init_game_object(...)
     local ret = igo(self, ...)
@@ -29184,6 +32087,7 @@ function Game:init_game_object(...)
     ret.ltm_choices     = tonumber(ret.ltm_choices)     or 0
     ret.regular_choices = tonumber(ret.regular_choices) or 0
     return ret
+end
 end
 
 
@@ -29336,12 +32240,14 @@ SMODS.Voucher{
 }
 
 -- Ensure G.GAME.ammo_extra exist at 0 on game start/load
+do
 local igo = Game.init_game_object
 function Game:init_game_object(...)
     local ret = igo(self, ...)
     -- preserve values if loading a save; otherwise seed to 0
     ret.ammo_extra     = tonumber(ret.ammo_extra)     or 0
     return ret
+end
 end
 
 
@@ -29454,6 +32360,7 @@ SMODS.Voucher{
 ------------CURSED MONSTER PART INFLUX CODE BEGIN----------------------
 
 -- Ensure G.GAME.InfluxActive exists at 0 on game start/load
+do
 local igo = Game.init_game_object
 function Game:init_game_object(...)
     local ret = igo(self, ...)
@@ -29462,9 +32369,11 @@ function Game:init_game_object(...)
 	ret.OldHandsLimit    = tonumber(ret.OldHandsLimit)     or 0
     return ret
 end
+end
 
 
 -- Hook into end of round
+do
 local end_round_original = end_round
 function end_round()
     -- Call the original end_round
@@ -29475,6 +32384,7 @@ function end_round()
 		G.GAME.round_resets.hands = G.GAME.OldHandsLimit
 		G.GAME.OldHandsLimit = 0
 	end
+end
 end
 
 
@@ -29545,6 +32455,7 @@ SMODS.Voucher{
 ------------CURSED GLASS CANNON CODE BEGIN----------------------
 
 -- Ensure G.GAME.CannonActive exists at 0 on game start/load
+do
 local igo = Game.init_game_object
 function Game:init_game_object(...)
     local ret = igo(self, ...)
@@ -29552,8 +32463,10 @@ function Game:init_game_object(...)
     ret.CannonActive     = tonumber(ret.CannonActive)     or 0
     return ret
 end
+end
 
 -- Save reference to original add_to_deck
+do
 local add_to_deckref = Card.add_to_deck
 
 function Card.add_to_deck(self, from_debuff)
@@ -29599,6 +32512,7 @@ function Card.add_to_deck(self, from_debuff)
     end
 
     return add_to_deckref(self, from_debuff)
+end
 end
 
 SMODS.Voucher{
@@ -29666,6 +32580,7 @@ SMODS.Voucher{
 ----------------------------------------------
 ------------FAVORITES CODE BEGIN----------------------
 
+do
 local old_card_update = Card.update
 function Card:update(dt)
     local r = old_card_update(self, dt)
@@ -29707,6 +32622,7 @@ function Card:update(dt)
 	end
 
     return r
+end
 end
 
 SMODS.Voucher{
@@ -29880,6 +32796,7 @@ local disabled = {
     c_fn_LTMDQReset = true,
     c_fn_LTMTracer = true,
 	c_fn_LTMCandyCorn = true,
+	c_fn_LTMWitchBroom = true,
 }
 
 SMODS.Booster({
@@ -30837,6 +33754,7 @@ SMODS.Tag{
 ----------------------------------------------
 ------------FRACTURE CODE BEGIN----------------------
 
+do
 local disable = Blind.disable
 function Blind:disable()
 	disable(self)
@@ -30850,6 +33768,7 @@ function Blind:disable()
             end
         end
     end
+end
 end
 
 
@@ -30967,6 +33886,7 @@ end
 ------------TORNADO CODE BEGIN----------------------
 
 -- tornado function
+do
 local original_game_update = Game.update
 local tornado_shuffle_timer = 0
 
@@ -30984,6 +33904,7 @@ function Game:update(dt)
         -- Reset timer when not on Tornado
         tornado_shuffle_timer = 0
     end
+end
 end
 
 
@@ -31457,6 +34378,7 @@ if config.blinds ~= false then
     end
 end
 
+do
 local old_update_game_over = Game.update_game_over
 
 function Game:update_game_over(dt)
@@ -31475,6 +34397,7 @@ function Game:update_game_over(dt)
         end
         old_update_game_over(self, dt)
     end
+end
 end
 
 
@@ -31689,6 +34612,7 @@ end
 ----------------------------------------------
 ------------HIGH PING CODE BEGIN----------------------
 
+do
 local old_insert = SMODS.insert_repetitions
 
 SMODS.insert_repetitions = function(repeat_table, value, source, tag)
@@ -31699,6 +34623,7 @@ SMODS.insert_repetitions = function(repeat_table, value, source, tag)
 
     -- Otherwise do normal retrigger behavior
     return old_insert(repeat_table, value, source, tag)
+end
 end
 
 
@@ -31826,6 +34751,7 @@ end
 
 
 --draw hook
+do
 local old_draw = love.draw
 love.draw = function()
     if old_draw then old_draw() end
@@ -31855,6 +34781,7 @@ love.draw = function()
             _yscale * scale_factor
         )
     end
+end
 end
 
 ----------------------------------------------
@@ -32335,6 +35262,7 @@ end
 -- ==========================================
 -- Game Over Interception Hook
 -- ==========================================
+do
 local old_update_game_over = Game.update_game_over
 
 function Game:update_game_over(dt)
@@ -32351,6 +35279,7 @@ function Game:update_game_over(dt)
         G.GAME.ImpostorDetected = false
         old_update_game_over(self, dt)
     end
+end
 end
 
 ----------------------------------------------
@@ -32397,11 +35326,6 @@ end
 
 ----------------------------------------------
 ------------UNSTABLE CODE BEGIN----------------------
-local start_run_ref = Game.start_run
-function Game:start_run(args)
-    start_run_ref(self, args)
-	Fortlatro.clear_ads()
-end
 
 SMODS.Sound({
 	key = "hack",
@@ -32783,6 +35707,7 @@ local function scramble_streamed_assets()
 end
 
 -- Throttled scramble for the Blind Icon (Alternating Mode)
+do
 local blind_update_ref = Blind.update
 function Blind:update(dt)
     blind_update_ref(self, dt)
@@ -32839,14 +35764,17 @@ function Blind:update(dt)
         end
     end
 end
+end
 
 -- Hook Game:start_run to handle save reloading
+do
 local start_run_ref = Game.start_run
 function Game:start_run(args)
     start_run_ref(self, args)
     if G.GAME.blind and G.GAME.blind.name == 'Streamed Assets' and not G.GAME.blind.disabled and G.STATE ~= 8 then
         scramble_streamed_assets()
     end
+end
 end
 
 if config.blinds ~= false then
@@ -32908,6 +35836,10 @@ end
 
 ----------------------------------------------
 ------------STREAMED ASSETS CODE END----------------------
+
+----------------------------------------------
+------------LIGHTNERS LIVE CODE BEGIN----------------------
+
 if ((SMODS.Mods["Deltalatro"] or {}).can_load) then
 SMODS.Blind{
     key = "Lightners",
@@ -32942,6 +35874,749 @@ SMODS.Blind{
     end,
 
 }
+end
+
+----------------------------------------------
+------------LIGHTNERS LIVE CODE END----------------------
+
+----------------------------------------------
+------------STRETCHED RES CODE BEGIN----------------------
+
+if config.blinds ~= false then
+
+Fortlatro.screen_effects = Fortlatro.screen_effects or {}
+
+Fortlatro.screen_effects.boss_stretch = {
+    is_active = function()
+        return G.STAGE and G.STATE ~= G.STATES.SPLASH 
+            and G.GAME and G.GAME.blind and G.GAME.blind.config and G.GAME.blind.config.blind
+            and G.GAME.blind.config.blind.key == "bl_fn_Stretch" and not G.GAME.blind.disabled
+    end,
+
+    -- Inverse transform of shader: remaps mouse position to stretched card hitboxes
+    remap_point = function(x, y)
+        local k = math.min(math.max(1.03 + 3.47 * (1.0 - math.exp(-math.max(G.GAME and G.GAME.current_stretch or 0, 0) / 60.0)), 0.5), 8.0)
+        local th = (math.exp(2.0 * k) - 1.0) / (math.exp(2.0 * k) + 1.0)
+        local clamped_x = math.min(math.max(((x / love.graphics.getWidth()) * 2.0 - 1.0) * th, -0.999999), 0.999999)
+
+        return ((0.5 * math.log((1.0 + clamped_x) / (1.0 - clamped_x)) / k) * 0.5 + 0.5) * love.graphics.getWidth(), y
+    end
+}
+
+Fortlatro.funcs = Fortlatro.funcs or {}
+Fortlatro.funcs.get_active_screen_effect = function()
+    return (Fortlatro.screen_effects.boss_stretch.is_active() or (G.GAME and G.GAME.current_stretch and G.GAME.current_stretch > 0.01)) 
+        and Fortlatro.screen_effects.boss_stretch or nil
+end
+
+SMODS.ScreenShader({
+    key = 'stretch',
+    path = 'stretch.fs',
+    order = 1000,
+    should_apply = function(self)
+        return Fortlatro.screen_effects.boss_stretch.is_active() or (G.GAME and G.GAME.current_stretch and G.GAME.current_stretch > 0.01)
+    end,
+    send_vars = function(self)
+        return { stretch_age = G.GAME.current_stretch or 0 }
+    end,
+})
+
+SMODS.Blind({
+    loc_txt = {
+        name = 'Stretched Res',
+        text = { 'Screen resolution', 'continuously stretches' }
+    },
+    key = 'Stretch', 
+    name = 'Stretched Res',
+    config = {},
+    boss = { min = 1, max = 10, hardcore = true },
+    boss_colour = HEX("e67e22"),
+    atlas = "Blinds",
+    pos = { x = 0, y = 24 },
+    dollars = 5,
+
+    set_blind = function(self, blind, reset) end,
+    disable = function(self) end,
+    defeat = function(self) end
+})
+
+do
+local update_ref = Game.update
+function Game:update(dt)
+    update_ref(self, dt)
+    if Fortlatro.screen_effects.boss_stretch.is_active() then
+        G.GAME.current_stretch = (G.GAME.current_stretch or 0) + dt
+    elseif G.GAME and G.GAME.current_stretch and G.GAME.current_stretch > 0 then
+        G.GAME.current_stretch = math.max(0, G.GAME.current_stretch - (G.GAME.current_stretch * 8.0 * dt))
+        if G.GAME.current_stretch < 0.01 then G.GAME.current_stretch = 0 end
+    end
+end
+end
+
+end
+
+----------------------------------------------
+------------STRETCHED RES CODE END----------------------
+
+----------------------------------------------
+------------SHADOW POSSESSION CODE BEGIN----------------------
+
+-- Tuning knobs
+local SHADOW = {
+    min_delay = 1,   -- seconds between possessed actions (min)
+    max_delay = 3,   -- seconds between possessed actions (max)
+    toggle_min_delay = 0.25, -- delay after a card select/unselect (min) - fast, like a real player
+    toggle_max_delay = 0.7,  -- delay after a card select/unselect (max)
+    angry_delay = 0.5, -- seconds before the shadow shuffles your hand after you cancel it
+    cancel_window = 3, -- seconds the player has to cancel a sell/use/play/discard by unselecting
+    -- Meddling: when the player selects cards, the shadow may react by
+    -- unselecting one of them, so rushing a play doesn't just bypass it
+    meddle_chance = 0.75,    -- chance a player selection triggers a meddle
+    meddle_min_delay = 0.2,  -- seconds after the selection before it unselects (min)
+    meddle_max_delay = 0.55, -- (max)
+    meddle_cooldown = 0.5,   -- minimum seconds between meddles
+    -- relative weights of each action
+    weights = {
+        toggle_card = 60,
+        use_consumable = 8,
+        sell_joker = 6,
+        discard = 12,
+        play = 8,
+    },
+}
+
+local function shadow_active()
+    return G.GAME and G.GAME.blind and G.GAME.blind.name == 'Shadow Possession'
+        and not G.GAME.blind.disabled
+        and G.GAME.blind.in_blind
+end
+
+-- Only act when the player could legitimately act themselves
+local function shadow_can_act()
+    return G.STATE == G.STATES.SELECTING_HAND and not G.SETTINGS.paused and not G.KOVAAK_GAME.active
+        and G.hand and G.hand.cards and #G.hand.cards > 0
+        and G.play and #G.play.cards == 0
+        and not (G.CONTROLLER and G.CONTROLLER.locked)
+end
+
+local function shadow_pick_action()
+    local total = 0
+    for _, w in pairs(SHADOW.weights) do total = total + w end
+    local roll = pseudorandom('shadow_roll') * total
+    for name, w in pairs(SHADOW.weights) do
+        roll = roll - w
+        if roll <= 0 then return name end
+    end
+    return 'toggle_card'
+end
+
+local function shadow_clear_pending()
+    if G.GAME then
+        G.GAME.shadow_pending = nil
+        G.GAME.shadow_busy = nil
+    end
+end
+
+local function shadow_cancel_pending(p, quiet)
+    -- tidy up our own highlight if the card is still selected
+    if p.kind == 'card' and p.card and not p.card.removed and p.card.highlighted and p.area then
+        p.area:remove_from_highlighted(p.card)
+    end
+    shadow_clear_pending()
+    if quiet then
+        -- don't instantly start another action
+        G.GAME.shadow_timer = SHADOW.max_delay
+    else
+        -- player undid it on purpose: the shadow gets mad and shuffles the hand
+        play_sound('cancel', 1, 0.4)
+        G.GAME.blind:juice_up(0.9, 0.9)
+        G.GAME.shadow_angry = true
+        G.GAME.shadow_timer = SHADOW.angry_delay
+    end
+end
+
+local function shadow_is_cancelled(p)
+    if p.kind == 'card' then
+        local c = p.card
+        return (not c) or c.removed or c.area ~= p.area or not c.highlighted
+    else
+        -- hand action: cancelled if the player unselects any of the cards we selected
+        for _, c in ipairs(p.cards) do
+            if c.removed or not c.highlighted then return true end
+        end
+        return false
+    end
+end
+
+-- Highlights a joker/consumable like a real click (so its Sell/Use button shows),
+-- then waits for the cancel window before performing the action.
+local function shadow_select_then(area, card, action)
+    G.GAME.shadow_busy = true
+    -- Do exactly what a real mouse click does so the game builds the Use/Sell buttons
+    if not card.highlighted then
+        card:click()
+    end
+    -- Fallback: if the click path didn't create the buttons, force the highlight
+    if not card.children.use_button then
+        card.highlighted = false
+        card:highlight(true)
+    end
+
+    G.GAME.shadow_pending = {
+        kind = 'card',
+        area = area,
+        card = card,
+        action = action,
+        timer = SHADOW.cancel_window,
+    }
+end
+
+-- Queue a play/discard of the currently highlighted cards
+local function shadow_queue_hand_action(action, label, colour)
+    local snapshot = {}
+    for _, c in ipairs(G.hand.highlighted) do
+        table.insert(snapshot, c)
+    end
+    G.GAME.shadow_busy = true
+    G.GAME.shadow_pending = {
+        kind = 'hand',
+        cards = snapshot,
+        action = action,
+        timer = SHADOW.cancel_window,
+        label = label,
+        colour = colour,
+        next_alert = 0, -- fire the first alert immediately
+    }
+end
+
+-- Big on-screen "PLAY IN 3" / "DISCARD IN 2" text + pulse the chosen cards
+local function shadow_alert(p)
+    local secs = math.max(1, math.ceil(p.timer))
+    attention_text({
+        text = p.label .. ' IN ' .. secs,
+        scale = 1.1,
+        hold = 0.9,
+        align = 'cm',
+        offset = { x = 0, y = -2.7 },
+        major = G.play,
+        colour = p.colour,
+        backdrop_colour = darken(p.colour, 0.4),
+    })
+    for _, c in ipairs(p.cards) do
+        if not c.removed then c:juice_up(0.35, 0.35) end
+    end
+    G.GAME.blind:juice_up(0.4, 0.4)
+    play_sound('tarot2', 0.9 + 0.1 * (SHADOW.cancel_window - secs), 0.4)
+end
+
+local function shadow_resolve_pending(p)
+    shadow_clear_pending()
+    if p.kind == 'card' then
+        if p.card and not p.card.removed and p.card.area == p.area then
+            -- "press" the button so it looks like it was clicked
+            if p.card.children.use_button then
+                p.card.children.use_button:juice_up(0.3, 0.3)
+            end
+            play_sound('button', 1, 0.5)
+            p.action(p.card)
+        end
+    else
+        p.action()
+    end
+end
+
+local shadow_actions = {}
+
+function shadow_actions.toggle_card()
+    local card = pseudorandom_element(G.hand.cards, pseudoseed('shadow_card'))
+    if not card then return end
+    if card.highlighted then
+        G.hand:remove_from_highlighted(card)
+    elseif #G.hand.highlighted < G.hand.config.highlighted_limit then
+        G.hand:add_to_highlighted(card)
+    else
+        -- hand is full of selections, swap one out instead
+        local old = pseudorandom_element(G.hand.highlighted, pseudoseed('shadow_swap'))
+        if old then G.hand:remove_from_highlighted(old) end
+        G.hand:add_to_highlighted(card)
+    end
+end
+
+function shadow_actions.use_consumable()
+    local usable = {}
+    for _, c in ipairs(G.consumeables.cards) do
+        if c:can_use_consumeable() then table.insert(usable, c) end
+    end
+    local card = pseudorandom_element(usable, pseudoseed('shadow_use'))
+    if card then
+        shadow_select_then(G.consumeables, card, function(c)
+            if c:can_use_consumeable() then
+                G.FUNCS.use_card({ config = { ref_table = c } })
+            elseif c:can_sell_card() then
+                -- can't be used anymore (e.g. no valid targets) -> sell it instead
+                G.FUNCS.sell_card({ config = { ref_table = c } })
+            else
+                G.consumeables:remove_from_highlighted(c)
+            end
+        end)
+    end
+end
+
+function shadow_actions.sell_joker()
+    local sellable = {}
+    for _, j in ipairs(G.jokers.cards) do
+        if j:can_sell_card() then table.insert(sellable, j) end
+    end
+    local joker = pseudorandom_element(sellable, pseudoseed('shadow_sell'))
+    if joker then
+        shadow_select_then(G.jokers, joker, function(j)
+            if j:can_sell_card() then
+                G.FUNCS.sell_card({ config = { ref_table = j } })
+            else
+                G.jokers:remove_from_highlighted(j)
+            end
+        end)
+    end
+end
+
+function shadow_actions.discard()
+    if #G.hand.highlighted > 0 and G.GAME.current_round.discards_left > 0 then
+        shadow_queue_hand_action(function()
+            if #G.hand.highlighted > 0 and G.GAME.current_round.discards_left > 0 then
+                G.FUNCS.discard_cards_from_highlighted(nil, nil)
+            end
+        end, 'DISCARD', G.C.RED)
+    end
+end
+
+function shadow_actions.play()
+    if #G.hand.highlighted > 0 and G.GAME.current_round.hands_left > 0 then
+        shadow_queue_hand_action(function()
+            if #G.hand.highlighted > 0 and G.GAME.current_round.hands_left > 0 then
+                G.FUNCS.play_cards_from_highlighted()
+            end
+        end, 'PLAY', G.C.BLUE)
+    end
+end
+
+local shadow_update_ref = Game.update
+function Game:update(dt)
+    shadow_update_ref(self, dt)
+
+    if not shadow_active() then
+        if G.GAME then
+            G.GAME.shadow_timer = nil
+            G.GAME.shadow_busy = nil
+            G.GAME.shadow_pending = nil
+            G.GAME.shadow_meddle = nil
+            G.GAME.shadow_prev_hl = nil
+            G.GAME.shadow_angry = nil
+        end
+        return
+    end
+
+    -- A possessed action is waiting out its cancel window
+    local p = G.GAME.shadow_pending
+    if p then
+        if G.SETTINGS.paused then return end
+
+        -- player did something else (played/discarded themselves, state changed)
+        if G.STATE ~= G.STATES.SELECTING_HAND or (G.play and #G.play.cards > 0) then
+            shadow_cancel_pending(p, true)
+            return
+        end
+
+        -- player unselected it -> cancelled
+        if shadow_is_cancelled(p) then
+            shadow_cancel_pending(p)
+            return
+        end
+
+        p.timer = p.timer - dt
+        if p.timer <= 0 then
+            shadow_resolve_pending(p)
+            return
+        end
+
+        -- joker/consumable: keep it shaking, harder the closer it gets to firing
+        if p.kind == 'card' then
+            p.shake_t = (p.shake_t or 0) - dt
+            if p.shake_t <= 0 then
+                p.shake_t = 0.2
+                local urgency = 1 - math.max(0, p.timer) / SHADOW.cancel_window
+                local amt = 0.25 + 0.5 * urgency
+                if p.card and not p.card.removed then p.card:juice_up(amt, amt) end
+            end
+        end
+
+        -- hand actions: repeat the alert every second so it's hard to miss
+        if p.kind == 'hand' then
+            p.next_alert = p.next_alert - dt
+            if p.next_alert <= 0 then
+                p.next_alert = 1
+                shadow_alert(p)
+            end
+        end
+        return
+    end
+
+    if G.GAME.shadow_busy then return end
+    if not shadow_can_act() then
+        G.GAME.shadow_meddle = nil
+        return
+    end
+
+    -- Meddling: notice the player selecting cards and react to it
+    local hl = #G.hand.highlighted
+    local prev = G.GAME.shadow_prev_hl or 0
+    G.GAME.shadow_prev_hl = hl
+    G.GAME.shadow_meddle_cd = math.max(0, (G.GAME.shadow_meddle_cd or 0) - dt)
+
+    if hl > prev and not G.GAME.shadow_meddle and G.GAME.shadow_meddle_cd <= 0
+        and pseudorandom('shadow_meddle_roll') < SHADOW.meddle_chance then
+        G.GAME.shadow_meddle = SHADOW.meddle_min_delay
+            + pseudorandom('shadow_meddle_delay') * (SHADOW.meddle_max_delay - SHADOW.meddle_min_delay)
+    end
+
+    if G.GAME.shadow_meddle then
+        G.GAME.shadow_meddle = G.GAME.shadow_meddle - dt
+        if G.GAME.shadow_meddle <= 0 then
+            G.GAME.shadow_meddle = nil
+            G.GAME.shadow_meddle_cd = SHADOW.meddle_cooldown
+            local victim = pseudorandom_element(G.hand.highlighted, pseudoseed('shadow_meddle'))
+            if victim then
+                G.hand:remove_from_highlighted(victim)
+                victim:juice_up(0.4, 0.4)
+                G.GAME.blind:juice_up(0.4, 0.4)
+                play_sound('cardSlide2', 0.9, 0.5)
+                G.GAME.shadow_prev_hl = #G.hand.highlighted
+            end
+        end
+    end
+
+    G.GAME.shadow_timer = (G.GAME.shadow_timer or SHADOW.max_delay) - dt
+    if G.GAME.shadow_timer <= 0 then
+        local angry = G.GAME.shadow_angry
+        G.GAME.shadow_angry = nil
+        local action = angry and 'angry' or shadow_pick_action()
+
+        -- card toggling happens much faster than the heavier actions
+        local lo, hi = SHADOW.min_delay, SHADOW.max_delay
+        if action == 'toggle_card' then
+            lo, hi = SHADOW.toggle_min_delay, SHADOW.toggle_max_delay
+        end
+        G.GAME.shadow_timer = lo + pseudorandom('shadow_delay') * (hi - lo)
+
+        -- little tell so the player sees something is up
+        G.GAME.blind:juice_up(0.4, 0.4)
+        if angry then
+            -- mad: scramble the player's hand
+            G.hand:shuffle('shadow_angry')
+            play_sound('cardSlide1', 0.8, 0.6)
+            for _, c in ipairs(G.hand.cards) do
+                c:juice_up(0.3, 0.3)
+            end
+        else
+            shadow_actions[action]()
+        end
+        -- the shadow's own selection changes shouldn't count as the player's
+        G.GAME.shadow_prev_hl = #G.hand.highlighted
+    end
+end
+
+if config.blinds ~= false then
+    SMODS.Blind {
+        loc_txt = {
+            name = 'Shadow Possession',
+            text = { 'Something else is', 'controlling your game' }
+        },
+        key = 'Shadow',
+        name = 'Shadow Possession',
+        config = {},
+        boss = { min = 1, max = 10, hardcore = true },
+        boss_colour = HEX("2b1b3d"),
+        atlas = "Blinds",
+        pos = { x = 0, y = 25 },
+        dollars = 5,
+
+        set_blind = function(self)
+            G.GAME.shadow_timer = SHADOW.max_delay
+            G.GAME.shadow_busy = nil
+            G.GAME.shadow_pending = nil
+        end,
+
+        disable = function(self)
+            G.GAME.shadow_timer = nil
+            G.GAME.shadow_busy = nil
+            G.GAME.shadow_pending = nil
+        end,
+
+        defeat = function(self)
+            G.GAME.shadow_timer = nil
+            G.GAME.shadow_busy = nil
+            G.GAME.shadow_pending = nil
+        end,
+    }
+end
+----------------------------------------------
+------------SHADOW POSSESSION CODE END----------------------
+
+----------------------------------------------
+------------ICE STORM CODE BEGIN----------------------
+
+local function fn_unfreeze_all_cards()
+    if not G.playing_cards then return end
+
+    for _, playing_card in ipairs(G.playing_cards) do
+        if playing_card.ability and playing_card.ability.fn_Frozen then
+            playing_card.ability.fn_Frozen = nil
+        end
+    end
+end
+
+do
+    local generate_card_ui_ref_ice = generate_card_ui
+    function generate_card_ui(_c, full_UI_table, specific_vars, card_type, badges, hide_desc, main_start, main_end, card)
+        local ret = generate_card_ui_ref_ice(_c, full_UI_table, specific_vars, card_type, badges, hide_desc, main_start, main_end, card)
+
+        if card and card.ability and card.ability.fn_Frozen and card.area == G.hand
+            and ret and ret.info then
+            generate_card_ui({ key = 'fn_Frozen', set = 'Other' }, ret)
+        end
+
+        return ret
+    end
+end
+
+do
+    local card_area_add_to_highlighted_ref_ice = CardArea.add_to_highlighted
+    function CardArea:add_to_highlighted(card, silent)
+        if self == G.hand and card and card.ability and card.ability.fn_Frozen then
+            if not silent then
+                card_eval_status_text(card, 'extra', nil, nil, nil, {
+                    message = "Frozen!",
+                    colour = G.C.BLUE,
+                })
+            end
+            return
+        end
+
+        return card_area_add_to_highlighted_ref_ice(self, card, silent)
+    end
+end
+
+SMODS.Shader({
+    key = 'frozen',
+    path = 'frozen.fs',
+})
+
+SMODS.Sound({
+	key = "ice",
+	path = "ice.ogg",
+})
+
+do
+    local card_draw_ref_ice = Card.draw
+    function Card:draw(layer)
+        card_draw_ref_ice(self, layer)
+
+        if self.ability and self.ability.fn_Frozen and self.area == G.hand
+            and (layer == 'card' or layer == 'both' or layer == nil) then
+
+            if self.children and self.children.center then
+                self.children.center:draw_shader('fn_frozen', nil, self.ARGS.send_to_shader)
+            end
+
+            if self.children and self.children.front then
+                self.children.front:draw_shader('fn_frozen', nil, self.ARGS.send_to_shader)
+            end
+        end
+    end
+end
+
+do
+    local card_draw_ref_ice = Card.draw
+    function Card:draw(layer)
+        card_draw_ref_ice(self, layer)
+
+        if self.ability and self.ability.fn_Frozen and self.area == G.hand
+            and (layer == 'card' or layer == 'both' or layer == nil) then
+
+            if self.children and self.children.center then
+                self.children.center:draw_shader('fn_frozen', nil, self.ARGS.send_to_shader)
+            end
+
+            if self.children and self.children.front then
+                self.children.front:draw_shader('fn_frozen', nil, self.ARGS.send_to_shader)
+            end
+        end
+    end
+end
+
+if config.blinds ~= false then
+    SMODS.Blind {
+        loc_txt = {
+            name = 'Ice Storm',
+            text = {
+                'Freezes 2 cards',
+                'making them unselectable'
+            }
+        },
+        key = 'Ice',
+        name = 'Ice Storm',
+        config = {},
+        boss = { min = 1, max = 10, hardcore = true },
+        boss_colour = HEX("03a4c1"),
+        atlas = "Blinds",
+        pos = { x = 0, y = 26 },
+        dollars = 5,
+
+        calculate = function(self, card, context)
+            if context.hand_drawn and not G.GAME.blind.disabled then
+                local previously_frozen_cards = {}
+
+                for _, hand_card in ipairs(G.hand.cards) do
+                    if hand_card.ability and hand_card.ability.fn_Frozen then
+                        table.insert(previously_frozen_cards, hand_card)
+                        hand_card.ability.fn_Frozen = nil
+                        hand_card:juice_up(0.3, 0.3)
+                    end
+                end
+
+                local candidates = {}
+
+                for _, hand_card in ipairs(G.hand.cards) do
+                    local was_previously_frozen = false
+
+                    for _, previous_card in ipairs(previously_frozen_cards) do
+                        if hand_card == previous_card then
+                            was_previously_frozen = true
+                            break
+                        end
+                    end
+
+                    if not was_previously_frozen then
+                        table.insert(candidates, hand_card)
+                    end
+                end
+
+                if #candidates < 2 then
+                    candidates = {}
+
+                    for _, hand_card in ipairs(G.hand.cards) do
+                        table.insert(candidates, hand_card)
+                    end
+                end
+
+                for i = 1, 2 do
+                    if #candidates > 0 then
+                        local frozen_card = pseudorandom_element(
+                            candidates,
+                            pseudoseed('ice_storm' .. i)
+                        )
+
+                        if frozen_card then
+                            frozen_card.ability.fn_Frozen = true
+
+                            if frozen_card.highlighted then
+                                G.hand:remove_from_highlighted(frozen_card)
+                            end
+
+                            frozen_card:juice_up(0.6, 0.6)
+                            G.GAME.blind:wiggle()
+
+                            if config.sfx ~= false then
+                                play_sound("fn_ice")
+                            end
+
+                            card_eval_status_text(frozen_card, 'extra', nil, nil, nil, {
+                                message = "Frozen!",
+                                colour = G.C.BLUE,
+                            })
+
+                            for j, candidate in ipairs(candidates) do
+                                if candidate == frozen_card then
+                                    table.remove(candidates, j)
+                                    break
+                                end
+                            end
+                        end
+                    end
+                end
+
+                local all_frozen = #G.hand.cards > 0
+
+                for _, hand_card in ipairs(G.hand.cards) do
+                    if not (hand_card.ability and hand_card.ability.fn_Frozen) then
+                        all_frozen = false
+                        break
+                    end
+                end
+
+                if all_frozen and not G.GAME.ForcedFailPending then
+                    G.GAME.ForcedFailPending = true
+
+                    G.E_MANAGER:add_event(Event({
+                        trigger = 'after',
+                        delay = 8,
+                        func = function()
+                            if G.GAME and G.GAME.blind and not G.GAME.blind.disabled then
+                                G.GAME.ForcedFail = true
+                            end
+
+                            G.GAME.ForcedFailPending = nil
+                            return true
+                        end
+                    }))
+                end
+            end
+        end,
+
+        disable = function(self)
+            fn_unfreeze_all_cards()
+        end,
+
+        defeat = function(self)
+            fn_unfreeze_all_cards()
+        end,
+    }
+end
+
+
+----------------------------------------------
+------------ICE STORM CODE END----------------------
+
+if config.blinds ~= false then
+    SMODS.Blind {
+        loc_txt = {
+            name = 'Angry Birds',
+            text = { 'Kill all the pigs' }
+        },
+        key = 'AngryBirds',
+        name = 'Angry Birds',
+        config = {},
+        boss = { min = 1, max = 10, hardcore = true },
+        boss_colour = HEX("d62828"),
+        atlas = "Blinds",
+        pos = { x = 0, y = 27 },
+        dollars = 10,
+
+        calculate = function(self, card, context)
+            if context.first_hand_drawn and not G.GAME.blind.disabled then
+                G.GAME.Practice = false
+                G.FUNCS.start_birds_game()
+                G.GAME.MinigamesPlayed = (G.GAME.MinigamesPlayed or 0) + 1
+            end
+
+            if context.end_of_round and context.main_eval and not G.GAME.blind.disabled then
+                G.GAME.BossMinigamesBeat = (G.GAME.BossMinigamesBeat or 0) + 1
+            end
+        end,
+
+        disable = function(self)
+            G.BIRDS_GAME.active = false
+        end,
+    }
 end
 
 ----------------------------------------------
@@ -33800,6 +37475,7 @@ end
 -- Start Run Hook
 -- ==========================================
 
+do
 local start_run_ref = Game.start_run
 function Game:start_run(args)
     start_run_ref(self, args)
@@ -33807,6 +37483,7 @@ function Game:start_run(args)
     if G.GAME.zorlodo and G.GAME.zorlodo.deck then
         show_zorlodo_effect(G.GAME.zorlodo.deck)
     end
+end
 end
 
 -- ==========================================
@@ -34051,7 +37728,14 @@ do
 end
 
 
+local zb_set_cost_ref = Card.set_cost
+function Card:set_cost()
+    zb_set_cost_ref(self)
 
+    if self.ability and self.ability.set == "Voucher" and is_zb_deck_active() or self.ability and self.ability.set == "Voucher" and G.GAME.zorlodo and G.GAME.zorlodo.deck and G.GAME.zorlodo.deck == "ZB" then
+        self.cost = self.cost / 2
+    end
+end
 
 SMODS.Back{
     name = 'Zero Build Deck',
@@ -34152,6 +37836,7 @@ SMODS.Back{
 ------------SHOP DECK CODE BEGIN----------------------
 
 -- Hook into Game:update(dt) to save shop data once something is available
+do
 local original_game_update = Game.update
 function Game:update(dt)
     original_game_update(self, dt)
@@ -34209,9 +37894,11 @@ function Game:update(dt)
 	end
 		
 end
+end
 
 
 -- Hook into shop reroll
+do
 local old_reroll_shop = G.FUNCS.reroll_shop
 function G.FUNCS.reroll_shop(e)
     -- Call original reroll logic first
@@ -34287,6 +37974,7 @@ function G.FUNCS.reroll_shop(e)
         end
     end
 end
+end
 
 
 
@@ -34315,12 +38003,14 @@ SMODS.Back{
 ----------------------------------------------
 ------------SIPHON DECK CODE BEGIN----------------------
 
+do
 local original_game_update = Game.update
 function Game:update(dt)
     original_game_update(self, dt)
 	if G.GAME and G.GAME.selected_back and G.GAME.selected_back.effect and G.GAME.selected_back.effect.center and G.GAME.selected_back.effect.center.key == 'b_fn_SiphonDeck' and not G.GAME.isnemesis and G.STATE ~= 8  then
 		G.GAME.round_resets.hands = G.GAME.current_round.hands_left
     end
+end
 end
 
 SMODS.Back{
@@ -34373,9 +38063,11 @@ SMODS.Back{
 
 
 ----------------------------------------------
-------------IMPLEMENT AURAS ----------------------
+------------ IMPLEMENT AURAS ----------------------
 
---heavily based on paperclips from paperback thanks paperback!
+FN = FN or {}
+FN.AuraPool = FN.AuraPool or {}
+
 -- Create collection entry for Auras
 SMODS.current_mod.custom_collection_tabs = function()
   return {
@@ -34389,16 +38081,17 @@ SMODS.current_mod.custom_collection_tabs = function()
   }
 end
 
--- Simple helper: checks if a Sticker is an Aura
-local function is_aura(key)
-  return string.find(key, "^fn_") and string.find(key, "_Aura$")
+-- Helper: checks if a Sticker is an Aura via its set
+function FN_is_aura(key)
+  if not key or not SMODS.Stickers[key] then return false end
+  return SMODS.Stickers[key].set == "aura"
 end
 
 local function aura_ui()
   local auras = {}
 
   for k, v in pairs(SMODS.Stickers) do
-    if is_aura(k) then
+    if FN_is_aura(k) then
       auras[k] = v
     end
   end
@@ -34428,7 +38121,7 @@ local function wrap_without_auras(func)
   -- Temporarily remove our auras from SMODS.Stickers
   local removed = {}
   for k, v in pairs(SMODS.Stickers) do
-    if is_aura(k) then
+    if FN_is_aura(k) then
       removed[k] = v
       SMODS.Stickers[k] = nil
     end
@@ -34479,177 +38172,173 @@ function aura_tooltip(type)
   }
 end
 
+-- Make remove_from_deck trigger on auras
+local card_remove_from_deck_ref = Card.remove_from_deck
+function Card:remove_from_deck(from_debuff)
+  if self.ability then
+    for sticker_key, active in pairs(self.ability) do
+      if active and FN_is_aura(sticker_key) then
+        local sticker_obj = SMODS.Stickers[sticker_key]
+        if sticker_obj and sticker_obj.remove_from_deck then
+          sticker_obj:remove_from_deck(self, from_debuff)
+        end
+      end
+    end
+  end
+  card_remove_from_deck_ref(self, from_debuff)
+end
+
+local card_remove_ref = Card.remove
+function Card:remove()
+  if self.ability then
+    for sticker_key, active in pairs(self.ability) do
+      if active and FN_is_aura(sticker_key) then
+        local sticker_obj = SMODS.Stickers[sticker_key]
+        if sticker_obj and sticker_obj.remove_from_deck then
+          sticker_obj:remove_from_deck(self, false)
+        end
+      end
+    end
+  end
+  card_remove_ref(self)
+end
+
+local card_remove_sticker_ref = Card.remove_sticker
+function Card:remove_sticker(sticker_key)
+  if self.ability and self.ability[sticker_key] and FN_is_aura(sticker_key) then
+    local sticker_obj = SMODS.Stickers[sticker_key]
+    if sticker_obj and sticker_obj.remove_from_deck then
+      sticker_obj:remove_from_deck(self, false)
+    end
+  end
+  card_remove_sticker_ref(self, sticker_key)
+end
+
+-- Trigger add_to_deck effects on auras
+local card_add_to_deck_ref = Card.add_to_deck
+function Card:add_to_deck(from_debuff)
+  card_add_to_deck_ref(self, from_debuff)
+  if self.ability then
+    for sticker_key, active in pairs(self.ability) do
+      if active and FN_is_aura(sticker_key) then
+        local sticker_obj = SMODS.Stickers[sticker_key]
+        if sticker_obj and sticker_obj.add_to_deck then
+          sticker_obj:add_to_deck(self, from_debuff)
+        end
+      end
+    end
+  end
+end
+
+local card_add_sticker_ref = Card.add_sticker
+function Card:add_sticker(sticker_key, silent)
+  card_add_sticker_ref(self, sticker_key, silent)
+  if self.ability and self.ability[sticker_key] and FN_is_aura(sticker_key) then
+    local sticker_obj = SMODS.Stickers[sticker_key]
+    if sticker_obj and sticker_obj.add_to_deck and self.added_to_deck then
+      sticker_obj:add_to_deck(self, false)
+    end
+  end
+end
+
+-- Apply auras with this function
+function fn_add_aura(card, new_aura_key)
+  if not new_aura_key then
+    new_aura_key = SMODS.poll_object({ pool = FN.AuraPool, seed = "fn_aurapool" })
+  end
+
+  if card.ability and SMODS and SMODS.Sticker and SMODS.Sticker.obj_buffer then
+    for _, sticker in ipairs(SMODS.Sticker.obj_buffer) do
+      if card.ability[sticker] and FN_is_aura(sticker) then
+        card:remove_sticker(sticker)
+      end
+    end
+  end
+
+  card:add_sticker(new_aura_key, true)
+end
+
+-- Inject auras into FN.AuraPool automatically upon load
+local old_sticker_inject = SMODS.Sticker.inject
+function SMODS.Sticker:inject()
+  old_sticker_inject(self)
+  if self.set == "aura" then
+    table.insert(FN.AuraPool, self.key)
+  end
+end
+
 ----------------------------------------------
 ------------IMPLEMENT AURAS ----------------------
 
 ----------------------------------------------
-------------LUCK AURA CODE BEGIN----------------------
+------------ LUCK AURA ----------------------
 
---FORCE SET PROBABILITIES IF THEY STOP WORKING
-local upd = Game.update
-function Game:update(dt)
-    upd(self, dt)
-    
-    if G.STAGE ~= G.STAGES.RUN then return end
-    
-    if G.playing_cards then
-        -- Ensure the storage tables exist globally to prevent errors
-        G.GAME.old_odds = G.GAME.old_odds or {}
-        G.GAME.old_chance = G.GAME.old_chance or {}
-
-        for _, card in ipairs(G.playing_cards) do
-            if card.ability and card.ability.fn_Luck_Aura then
-                local extra = card.ability.extra
-                
-                -- Determine the unique identifier for this specific card
-                local id = nil
-                if card.config and card.config.center then
-                    if card.config.center.set == 'Default' or card.config.center.set == 'Enhanced' then
-                        id = card:get_id()
-                    else
-                        id = card.config.center.key
-                    end
-                end
-
-                -- Only proceed if we successfully found a valid card identifier
-                if id then
-                    -- Handle odds inside a table (extra.odds)
-                    if type(extra) == "table" and extra.odds and extra.odds ~= 1 then
-                        G.GAME.old_odds[id] = extra.odds
-                        extra.odds = 1
-                    
-                    -- Handle odds when extra itself is a single number
-                    elseif type(extra) == "number" and extra ~= 1 then
-                        G.GAME.old_odds[id] = extra
-                        card.ability.extra = 1
-                    end
-
-                    -- Handle chance directly on the ability root
-                    if card.ability.chance and card.ability.chance ~= 1 then
-                        G.GAME.old_chance[id] = card.ability.chance
-                        card.ability.chance = 1
-                    end
-                end
-            end
-        end
-    end
+-- FORCE ALL PROBABILITY CHECKS TO SUCCEED WHEN LUCK AURA IS ACTIVE
+local function has_luck_aura_card(card)
+  return type(card) == 'table' and card.ability and card.ability.fn_Luck_Aura
 end
 
---FORCE PROBABILITY ROLLS IF THIS FAILS
-local old_prob = SMODS.pseudorandom_probability
-function SMODS.pseudorandom_probability(trigger_obj, seed, base_numerator, base_denominator, identifier, no_mod)
-    -- Check if the object triggering the probability check has the Luck Aura ability flag
-    if trigger_obj and type(trigger_obj) == 'table' and trigger_obj.ability and trigger_obj.ability.fn_Luck_Aura then
-        return true -- Force an immediate successful check for this specific card
-    end
+local function any_luck_aura_active(extra_obj)
+  if has_luck_aura_card(extra_obj) then
+    return true
+  end
 
-    -- Otherwise, proceed with normal probability/other mod mechanics
+  if G and G.jokers and G.jokers.cards then
+    for _, j in ipairs(G.jokers.cards) do
+      if has_luck_aura_card(j) then
+        return true
+      end
+    end
+  end
+
+  if G and G.playing_cards then
+    for _, c in ipairs(G.playing_cards) do
+      if has_luck_aura_card(c) then
+        return true
+      end
+    end
+  end
+
+  return false
+end
+
+do
+  local function wrap_calc(fn_name)
+    local orig = Card[fn_name]
+    if not orig then return end
+    Card[fn_name] = function(self, ...)
+      if not (G.GAME and G.GAME.probabilities and any_luck_aura_active(self)) then
+        return orig(self, ...)
+      end
+      local saved = G.GAME.probabilities.normal
+      G.GAME.probabilities.normal = 1e9
+      -- pcall so an error inside a calculate can't leave the luck stuck at 1e9
+      local results = { pcall(orig, self, ...) }
+      G.GAME.probabilities.normal = saved
+      if not results[1] then error(results[2], 0) end
+      return unpack(results, 2)
+    end
+  end
+
+  wrap_calc('calculate_enhancement') -- Brick and other enhancements
+  wrap_calc('calculate_joker')       -- jokers
+  wrap_calc('calculate_seal')        -- seals
+  wrap_calc('calculate_edition')     -- editions (only wraps if it exists in your SMODS version)
+end
+
+do
+  local old_prob = SMODS.pseudorandom_probability
+  function SMODS.pseudorandom_probability(trigger_obj, seed, base_numerator, base_denominator, identifier, no_mod)
+    if any_luck_aura_active(trigger_obj) then
+      return true
+    end
     return old_prob(trigger_obj, seed, base_numerator, base_denominator, identifier, no_mod)
+  end
 end
-
--- Hook: runs whenever a sticker is added
-function on_sticker_added(card, sticker_key, sticker_def)
-    if sticker_key == "fn_Luck_Aura" then
-        if card.ability then
-            local extra = card.ability.extra
-            G.GAME.old_odds = G.GAME.old_odds or {}
-            G.GAME.old_chance = G.GAME.old_chance or {}
-
-            -- Determine identifier based on card type
-            local id
-            if card.config and card.config.center then
-                if card.config.center.set == 'Default' or card.config.center.set == 'Enhanced' then
-                    id = card:get_id()
-                else
-                    id = card.config.center.key
-                end
-            end
-
-            if id then
-                -- handle odds in extra
-                if type(extra) == "table" and extra.odds then
-                    G.GAME.old_odds[id] = extra.odds
-                    extra.odds = 1
-                elseif type(extra) == "number" then
-                    G.GAME.old_odds[id] = extra
-                    card.ability.extra = 1
-                end
-
-                -- handle chance directly on ability
-                if card.ability.chance then
-                    G.GAME.old_chance[id] = card.ability.chance
-                    card.ability.chance = 1
-                end
-            end
-        end
-    end
-end
-
--- Hook: runs whenever a sticker is removed
-function on_sticker_removed(card, sticker_key)
-    if sticker_key == "fn_Luck_Aura" then
-        local id
-        if card.config and card.config.center then
-            if card.config.center.set == 'Default' or card.config.center.set == 'Enhanced' then
-                id = card:get_id()
-            else
-                id = card.config.center.key
-            end
-        end
-
-        if id then
-            -- restore odds
-            if card.ability and G.GAME.old_odds and G.GAME.old_odds[id] then
-                local prev = G.GAME.old_odds[id]
-
-                if type(card.ability.extra) == "table" and card.ability.extra.odds then
-                    card.ability.extra.odds = prev
-                else
-                    card.ability.extra = prev
-                end
-
-                G.GAME.old_odds[id] = nil
-            end
-
-            -- restore chance
-            if card.ability and G.GAME.old_chance and G.GAME.old_chance[id] then
-                card.ability.chance = G.GAME.old_chance[id]
-                G.GAME.old_chance[id] = nil
-            end
-        end
-    end
-end
-
-
--- Overwrite Card:add_sticker to include the hook
-function Card:add_sticker(sticker_key, bypass_check)
-    local sticker = SMODS.Stickers[sticker_key]
-
-    if bypass_check or (sticker and sticker.should_apply and type(sticker.should_apply) == 'function'
-        and sticker:should_apply(self, self.config.center, self.area, true)) then
-
-        if on_sticker_added then
-            on_sticker_added(self, sticker_key, sticker)
-        end
-
-        sticker:apply(self, true)
-    end
-end
-
--- Overwrite Card:remove_sticker to include the hook
-function Card:remove_sticker(sticker_key)
-    if on_sticker_removed then
-        on_sticker_removed(self, sticker_key)
-    end
-	if self.ability[sticker_key] then
-        SMODS.Stickers[sticker_key]:apply(self, false)
-        SMODS.enh_cache:write(self, nil)
-    end
-end
-
 SMODS.Sticker {
   key = 'Luck_Aura',
-  atlas = 'Jokers', -- your aura atlas (like paperclips_atlas)
+  set = 'aura',
+  atlas = 'Jokers',
   pos = { x = 4, y = 52 },
   badge_colour = G.C.GREEN,
 
@@ -34659,50 +38348,48 @@ SMODS.Sticker {
   },
 
   loc_vars = function(self, info_queue, card)
+    local ability_data = card and card.ability and card.ability[self.key] or self.config
     return {
       vars = {
-        card.ability[self.key].chip_mod,
-        card.ability[self.key].chips,
+        ability_data.chip_mod,
+        ability_data.chips,
       }
     }
   end,
   
-  draw = function(self, card) --don't draw shine
-		local notilt = nil
-		if card.area and card.area.config.type == "deck" then
-			notilt = true
-		end
-		if not G.shared_stickers["fn_Luck_Aura2"] then
-			G.shared_stickers["fn_Luck_Aura2"] =
-				Sprite(0, 0, G.CARD_W, G.CARD_H, G.ASSET_ATLAS["fn_Jokers"], { x = 999, y = 999 })
-		end -- they REALLY want to shade something here so i just told it to shade something that doesn't exist and that works gg
+  draw = function(self, card)
+    local notilt = nil
+    if card.area and card.area.config.type == "deck" then
+      notilt = true
+    end
+    if not G.shared_stickers["fn_Luck_Aura2"] then
+      G.shared_stickers["fn_Luck_Aura2"] =
+        Sprite(0, 0, G.CARD_W, G.CARD_H, G.ASSET_ATLAS["fn_Jokers"], { x = 999, y = 999 })
+    end
 
-		G.shared_stickers[self.key].role.draw_major = card
-		G.shared_stickers["fn_Luck_Aura2"].role.draw_major = card
+    G.shared_stickers[self.key].role.draw_major = card
+    G.shared_stickers["fn_Luck_Aura2"].role.draw_major = card
 
-		G.shared_stickers[self.key]:draw_shader("dissolve", nil, nil, notilt, card.children.center)
+    G.shared_stickers[self.key]:draw_shader("dissolve", nil, nil, notilt, card.children.center)
 
-		card.hover_tilt = card.hover_tilt / 2 -- more telling it to shade the thing that does not exist
-		G.shared_stickers["fn_Luck_Aura2"]:draw_shader("dissolve", nil, nil, notilt, card.children.center)
-		G.shared_stickers["fn_Luck_Aura2"]:draw_shader(
-			"holo",
-			nil,
-			card.ARGS.send_to_shader,
-			notilt,
-			card.children.center
-		)
-		card.hover_tilt = card.hover_tilt * 2
-	end,
+    card.hover_tilt = card.hover_tilt / 2
+    G.shared_stickers["fn_Luck_Aura2"]:draw_shader("dissolve", nil, nil, notilt, card.children.center)
+    G.shared_stickers["fn_Luck_Aura2"]:draw_shader(
+      "holo",
+      nil,
+      card.ARGS.send_to_shader,
+      notilt,
+      card.children.center
+    )
+    card.hover_tilt = card.hover_tilt * 2
+  end,
 }
-
 ----------------------------------------------
-------------LUCK AURA CODE END----------------------
-
-----------------------------------------------
-------------FIRE AURA CODE BEGIN----------------------
+------------ FIRE AURA ----------------------
 
 SMODS.Sticker {
   key = 'Fire_Aura',
+  set = 'aura',
   atlas = 'Jokers',
   pos = { x = 0, y = 53 },
   badge_colour = G.C.SECONDARY_SET.Spectral,
@@ -34713,7 +38400,6 @@ SMODS.Sticker {
     },
   },
 
-  -- NEW: Pre-inject the storage table so Mythic sees it instantly upon sticker application
   set_ability = function(self, card)
     if not card.ability.fire_aura_extra then
       card.ability.fire_aura_extra = {
@@ -34721,6 +38407,15 @@ SMODS.Sticker {
         e_chips_add = 0
       }
     end
+  end,
+
+  loc_vars = function(self, info_queue, card)
+    local extra = card and card.ability and card.ability.fire_aura_extra or self.config.extra
+    return {
+      vars = {
+        extra.e_chips
+      }
+    }
   end,
 
   draw = function(self, card)
@@ -34753,7 +38448,6 @@ SMODS.Sticker {
   end,
 
   calculate = function(self, card, context)
-    -- Safe fallback check
     if not card.ability.fire_aura_extra then 
       card.ability.fire_aura_extra = { e_chips = 2, e_chips_add = 0 } 
     end
@@ -34770,13 +38464,11 @@ SMODS.Sticker {
 }
 
 ----------------------------------------------
-------------FIRE AURA CODE END----------------------
-
-----------------------------------------------
-------------BASED AURA CODE BEGIN----------------------
+------------ BASED AURA ----------------------
 
 SMODS.Sticker {
   key = 'Based_Aura',
+  set = 'aura',
   atlas = 'Jokers',
   pos = { x = 2, y = 58 },
   badge_colour = G.C.MONEY,
@@ -34788,7 +38480,6 @@ SMODS.Sticker {
     },
   },
 
-  -- Pre-inject the storage table so your updated Mythic edition registers it immediately
   set_ability = function(self, card)
     if not card.ability.based_aura_extra then
       card.ability.based_aura_extra = {
@@ -34796,6 +38487,16 @@ SMODS.Sticker {
         mult = self.config.extra.mult or 1,
       }
     end
+  end,
+
+  loc_vars = function(self, info_queue, card)
+    local extra = card and card.ability and card.ability.based_aura_extra or self.config.extra
+    return {
+      vars = {
+        extra.chips,
+        extra.mult
+      }
+    }
   end,
 
   draw = function(self, card)
@@ -34808,7 +38509,6 @@ SMODS.Sticker {
         Sprite(0, 0, G.CARD_W, G.CARD_H, G.ASSET_ATLAS["fn_Jokers"], { x = 999, y = 999 })
     end
 
-    -- Safeguard: Ensure the asset entry exists before drawing
     if G.shared_stickers[self.key] then
       G.shared_stickers[self.key].role.draw_major = card
       G.shared_stickers[self.key]:draw_shader("dissolve", nil, nil, notilt, card.children.center)
@@ -34829,16 +38529,13 @@ SMODS.Sticker {
   end,
 
   calculate = function(self, card, context)
-    -- Safe fallback wrapper
     if not card.ability.based_aura_extra then 
       card.ability.based_aura_extra = { chips = 5, mult = 1 } 
     end
 
-    -- Fire during individual scoring of cards played in G.play
     if context.cardarea == G.play and context.main_scoring then
       local extra = card.ability.based_aura_extra
 
-      -- Find this card's index in the scoring hand
       local idx
       if context.scoring_hand then
         for i, v in ipairs(context.scoring_hand) do
@@ -34868,7 +38565,7 @@ SMODS.Sticker {
         end
       end
 
-      -- 3. Return the score calculation table so Balatro displays the immediate score popup
+      -- 3. Return score calculation table
       return {
         chips = extra.chips,
         mult = extra.mult,
@@ -34885,11 +38582,13 @@ SMODS.Sticker {
 ------------SWEATY STAKE----------------------
 
 -- Initialize Stake variables
+do
 local igo_stake = Game.init_game_object
 function Game:init_game_object(...)
     local ret = igo_stake(self, ...)
     ret.SweatyShowdownTimer = 0
     return ret
+end
 end
 
 SMODS.Stake({
@@ -34918,6 +38617,7 @@ SMODS.Stake({
 })
 
 -- Stake Update Logic (Forcing Finishers)
+do
 local stake_update = Game.update
 function Game:update(dt)
     stake_update(self, dt)
@@ -34972,16 +38672,38 @@ function Game:update(dt)
         end
     end
 end
+end
 
 -- Reset the override whenever a new Ante starts
+do
 local reset_ante_ref = reset_ante_types
 function reset_ante_types()
     reset_ante_ref()
     if G.GAME then G.GAME.StickOverrodeStake = false end
 end
+end
 
 ----------------------------------------------
 ------------QUIPS!! ----------------------
+
+SMODS.Sound({
+	key = "victory",
+	path = "victory.ogg",
+})
+SMODS.Sound({
+	key = "victory2",
+	path = "victory2.ogg",
+})
+SMODS.Sound({
+	key = "victory3",
+	path = "victory3.ogg",
+})
+SMODS.Sound({
+	key = "victory4",
+	path = "victory4.ogg",
+})
+
+
 
 -- generic win
 SMODS.JimboQuip({
@@ -35176,12 +38898,12 @@ SMODS.JimboQuip({
     type = 'loss',
 	extra = {
         center = 'j_fn_Eric',
-        particle_colours = { -- table of up to 3 colours for particles
+        particle_colours = {
 			G.C.GREEN,
 			G.C.PURPLE,
 			G.C.GOLD
 		},
-		materialize_colours = { -- table of up to 3 colours for materialize effect
+		materialize_colours = {
 			G.C.GREEN,
 			G.C.PURPLE,
 			G.C.GOLD
@@ -35195,5 +38917,111 @@ SMODS.JimboQuip({
     end
 })
 
+--Morgana Win
+SMODS.JimboQuip({
+    key = 'morgana_quip_1',
+    type = 'win',
+	extra = {
+        center = 'j_fn_MorganaSprite',
+        particle_colours = {
+			G.C.BLACK,
+			G.C.YELLOW,
+			G.C.BLACK
+		},
+		materialize_colours = {
+			G.C.BLACK,
+			G.C.YELLOW,
+			G.C.BLACK
+		},
+    },
+    filter = function(self, type)
+        if next(SMODS.find_card('j_fn_MorganaSprite')) then
+            return true, { weight = 500 }
+        end
+        return false
+    end
+})
+
+-- Morgana Loss
+SMODS.JimboQuip({
+    key = 'morgana_quip_2',
+    type = 'loss',
+	extra = {
+        center = 'j_fn_MorganaSprite',
+        particle_colours = {
+			G.C.BLACK,
+			G.C.YELLOW,
+			G.C.BLACK
+		},
+		materialize_colours = {
+			G.C.BLACK,
+			G.C.YELLOW,
+			G.C.BLACK
+		},
+    },
+    filter = function(self, type)
+        if next(SMODS.find_card('j_fn_MorganaSprite')) then
+            return true, { weight = 500 }
+        end
+        return false
+    end
+})
+
+SMODS.JimboQuip({
+    key = 'ice_quip_1',
+    type = 'loss',
+	extra = {
+        center = 'j_fn_Crac',
+        particle_colours = {
+			G.C.RED,
+			G.C.YELLOW,
+			G.C.BLUE
+		},
+		materialize_colours = {
+			G.C.RED,
+			G.C.YELLOW,
+			G.C.BLUE
+		},
+    },
+    filter = function(self, type)
+        if G.GAME and G.GAME.blind and G.GAME.blind.name == 'Ice Storm' then
+            return true, { weight = 500 }
+        end
+        return false
+    end
+})
+
+SMODS.JimboQuip({
+    key = 'birds_quip_1',
+    type = 'loss',
+    filter = function(self, type)
+        if G.GAME and G.GAME.blind and G.GAME.blind.name == 'Angry Birds' then
+            return true, { weight = 500 }
+        end
+        return false
+    end
+})
+
+SMODS.JimboQuip({
+    key = 'birds_quip_2',
+    type = 'loss',
+    filter = function(self, type)
+        if G.GAME and G.GAME.blind and G.GAME.blind.name == 'Angry Birds' then
+            return true, { weight = 500 }
+        end
+        return false
+    end
+})
+
+SMODS.JimboQuip({
+    key = 'birds_quip_3',
+    type = 'loss',
+    filter = function(self, type)
+        if G.GAME and G.GAME.blind and G.GAME.blind.name == 'Angry Birds' then
+            return true, { weight = 500 }
+        end
+        return false
+    end
+})
 ----------------------------------------------
 ------------MOD CODE END----------------------
