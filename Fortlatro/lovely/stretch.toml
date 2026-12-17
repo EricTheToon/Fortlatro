@@ -1,0 +1,27 @@
+[manifest]
+version = "1.0.0"
+dump_lua = true
+priority = -1
+
+# Remaps Fortlatro cursor coordinates to match the stretched resolution shader
+[[patches]]
+[patches.pattern]
+target = "engine/controller.lua"
+pattern = '''
+        self.cursor_position.x, self.cursor_position.y = love.mouse.getPosition()
+        G.CURSOR.T.x = self.cursor_position.x/(G.TILESCALE*G.TILESIZE)
+        G.CURSOR.T.y = self.cursor_position.y/(G.TILESCALE*G.TILESIZE)
+        G.CURSOR.VT.x = G.CURSOR.T.x
+        G.CURSOR.VT.y = G.CURSOR.T.y'''
+position = "after"
+payload = '''
+local _effect = Fortlatro.funcs.get_active_screen_effect()
+if _effect then
+    local _ux, _uy = _effect.remap_point(self.cursor_position.x, self.cursor_position.y)
+    G.CURSOR.T.x = _ux/(G.TILESCALE*G.TILESIZE)
+    G.CURSOR.T.y = _uy/(G.TILESCALE*G.TILESIZE)
+    G.CURSOR.VT.x = G.CURSOR.T.x
+    G.CURSOR.VT.y = G.CURSOR.T.y
+end
+'''
+match_indent = true

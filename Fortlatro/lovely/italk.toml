@@ -20,5 +20,8 @@ if #G.shop_jokers.cards == 0 and #G.shop_vouchers.cards == 0 and #G.shop_booster
 	check_for_unlock({ type = "ach_italk" })	  
 	G.GAME.Shops_Fully_Bought = G.GAME.Shops_Fully_Bought + 1
 end
+if (G.GAME.FreeShops or 0) >= 1 then 
+	G.GAME.FreeShops = G.GAME.FreeShops - 1
+end
 G.GAME.Shop_Loaded = 0
 '''
