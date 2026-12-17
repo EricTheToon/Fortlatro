@@ -18302,6 +18302,7 @@ local function get_fortlatro_minigames()
         "bl_fn_Atlas",
         "bl_fn_Bomb",
         "bl_fn_Tetris",
+		"bl_fn_AngryBirds",
     }
 
     if Fortlatro and Fortlatro.config and Fortlatro.config.mic ~= "Off" and Fortlatro.config.mic ~= "None" then
@@ -19657,7 +19658,7 @@ SMODS.Joker{
     loc_txt = {
         name = "Sgt. Winter",
         text = {
-            "Held {C:purple}Xp Boost{} cards permanently gain {X:mult,C:white}+X#1#{}",
+            "{C:purple}Xp Boost{} cards permanently gain {X:mult,C:white}+X#1#{}",
 			"When {C:attention}held in hand{} during {C:attention}scoring{}",
         }
     },
@@ -32797,6 +32798,7 @@ local disabled = {
     c_fn_LTMTracer = true,
 	c_fn_LTMCandyCorn = true,
 	c_fn_LTMWitchBroom = true,
+	c_fn_LTMSneakySnowman = true,
 }
 
 SMODS.Booster({
